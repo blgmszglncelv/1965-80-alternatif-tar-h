@@ -6,19 +6,60 @@
   "use strict";
 
   const D = window.CHP_DATA;
+  const V = window.CHP_VISUALS || null;
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const round1 = (v) => Math.round(v * 10) / 10;
   const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
-  const MAX_TURNS = D.TIMELINE.length; // 67 dönem: 1965 Yaz -> 12 Eylül 1980
-
-  function formatTurnDate(turn) {
-    const idx = clamp(turn, 0, MAX_TURNS - 1);
-    return D.TIMELINE[idx] ? D.TIMELINE[idx].date : "12 Eylül 1980";
+  function partyLogo(key) {
+    return V && V.LOGOS && V.LOGOS[key] ? V.LOGOS[key] : "";
   }
 
-  function getTurnYear(turn) {
-    const m = formatTurnDate(turn).match(/\d{4}/);
+  function renderPortraitHtml(leaderId, large) {
+    if (!V || !V.PORTRAITS) return "";
+    const cls = large ? "portrait-img lg" : "portrait-img";
+    if (leaderId === "inonu_ecevit") {
+      return `<div class="portrait-stack">
+        <img class="${cls}" src="${V.PORTRAITS.inonu}" alt="İsmet İnönü" />
+        <img class="${cls} duo-second" src="${V.PORTRAITS.ecevit}" alt="Bülent Ecevit" />
+      </div>`;
+    }
+    const src = V.PORTRAITS[leaderId] || V.PORTRAITS.ecevit;
+    const alt = D.LEADERS[leaderId] ? D.LEADERS[leaderId].name : "Lider";
+    return `<div class="portrait-stack"><img class="${cls}" src="${src}" alt="${alt}" /></div>`;
+  }
+
+  function renderEventBannerHtml(bannerKey, customCap) {
+    if (!V || !V.getEventBanner) return "";
+    const b = V.getEventBanner(bannerKey);
+    if (!b) return "";
+    return `
+      <figure class="event-banner-wrap">
+        <img class="event-banner-img" src="${b.img}" alt="${customCap || b.cap}" />
+        <figcaption class="event-banner-cap">
+          <span>${customCap || b.cap}</span>
+          <span>1965–1980 Arşivi</span>
+        </figcaption>
+      </figure>
+    `;
+  }
+
+  function getActiveTimeline(s) {
+    return D.getTimeline(s || state);
+  }
+
+  function getMaxTurns(s) {
+    return getActiveTimeline(s).length;
+  }
+
+  function formatTurnDate(turn, s) {
+    const tl = getActiveTimeline(s);
+    const idx = clamp(turn, 0, tl.length - 1);
+    return tl[idx] ? tl[idx].date : "12 Eylül 1980";
+  }
+
+  function getTurnYear(turn, s) {
+    const m = formatTurnDate(turn, s).match(/\d{4}/);
     return m ? parseInt(m[0], 10) : 1965;
   }
 
@@ -43,7 +84,7 @@
   }
 
   function isCoupTriggered(s) {
-    return s.coupRisk >= 55 || (!s.presidentResolved && s.coupRisk >= 48);
+    return s.coupRisk >= 65 || (!s.presidentResolved && s.coupRisk >= 58);
   }
 
   // --------------------------------------------------------------------------
@@ -53,16 +94,19 @@
   let undoStack = [];
 
   function normalizeDemoRow(row) {
-    const keys = ["chp", "ap", "msp", "mhp", "other"];
-    keys.forEach((k) => {
+    if (typeof row.dsp !== "number") row.dsp = 0;
+    const baseKeys = ["chp", "ap", "msp", "mhp", "other"];
+    baseKeys.forEach((k) => {
       row[k] = clamp(row[k], 1, 88);
     });
-    const sum = keys.reduce((acc, k) => acc + row[k], 0);
-    keys.forEach((k) => {
+    row.dsp = clamp(row.dsp, 0, 70);
+    const allKeys = row.dsp > 0 ? ["chp", "dsp", "ap", "msp", "mhp", "other"] : baseKeys;
+    const sum = allKeys.reduce((acc, k) => acc + row[k], 0);
+    allKeys.forEach((k) => {
       row[k] = round1((row[k] / sum) * 100);
     });
-    // Fix rounding drift on largest non-chp or other
-    const sum2 = keys.reduce((acc, k) => acc + row[k], 0);
+    // Fix rounding drift on other
+    const sum2 = allKeys.reduce((acc, k) => acc + row[k], 0);
     row.other = clamp(round1(row.other + (100 - sum2)), 1, 88);
   }
 
@@ -128,8 +172,14 @@
           row.other += loss * 0.38;
           row.msp += loss * 0.1;
         } else if (s.leader === "feyzioglu") {
-          row.other += loss * 0.65;
-          row.ap += loss * 0.35;
+          if (s.dspActive) {
+            row.dsp = clamp((row.dsp || 0) + loss * 0.45, 0, 70);
+            row.other += loss * 0.25;
+            row.ap += loss * 0.30;
+          } else {
+            row.other += loss * 0.65;
+            row.ap += loss * 0.35;
+          }
         } else {
           row.ap += loss * 0.45;
           row.msp += loss * 0.2;
@@ -143,11 +193,12 @@
   }
 
   function computePolls(s) {
-    const totals = { chp: 0, ap: 0, msp: 0, mhp: 0, other: 0 };
+    const totals = { chp: 0, dsp: 0, ap: 0, msp: 0, mhp: 0, other: 0 };
     D.DEMOGRAPHICS.forEach((dm) => {
       const w = dm.weight / 100;
       const row = s.demo[dm.id];
       totals.chp += row.chp * w;
+      totals.dsp += (row.dsp || 0) * w;
       totals.ap += row.ap * w;
       totals.msp += row.msp * w;
       totals.mhp += row.mhp * w;
@@ -162,23 +213,25 @@
   function computeSeats(polls) {
     // 1970s Turkish D'Hondt calibration: 1973 CHP 33.3% -> ~184, MSP 11.8% -> ~45-48; 1977 CHP 41.4% -> ~207-212, 44.8%+ -> 226+
     const wChp = Math.pow(polls.chp, 1.12);
+    const wDsp = polls.dsp > 0 ? Math.pow(polls.dsp, 1.06) : 0;
     const wAp = Math.pow(polls.ap, 1.12);
     const wMsp = Math.pow(polls.msp, 1.02);
     const wMhp = Math.pow(polls.mhp, 0.88);
     const wOth = Math.pow(polls.other, 0.84);
-    const tot = wChp + wAp + wMsp + wMhp + wOth;
+    const tot = wChp + wDsp + wAp + wMsp + wMhp + wOth;
 
     const chp = Math.round((wChp / tot) * 450);
+    const dsp = wDsp > 0 ? Math.round((wDsp / tot) * 450) : 0;
     const ap = Math.round((wAp / tot) * 450);
     const msp = Math.round((wMsp / tot) * 450);
     const mhp = Math.round((wMhp / tot) * 450);
-    let other = 450 - (chp + ap + msp + mhp);
+    let other = 450 - (chp + dsp + ap + msp + mhp);
     let apAdj = ap;
     if (other < 0) {
       apAdj += other;
       other = 0;
     }
-    return { chp, ap: apAdj, msp, mhp, other };
+    return { chp, dsp, ap: apAdj, msp, mhp, other };
   }
 
   function createGame(leaderId, diffId) {
@@ -217,6 +270,16 @@
       turnsInPower: 0,
       presidentResolved: false,
       finalStance: null,
+      dspActive: false,
+      dspReunited: false,
+      kontrgerillaHeat: 0,
+      pendingKgEvent: null,
+      kgStagesSeen: { supheli: false, suikast: false },
+      mcActive: false,
+      pendingMuhtira: null,
+      muhtiraDefiances: 0,
+      muhtiraCooldown: 0,
+      immediateCoupReason: null,
       selectedDeck: "party", // "party" | "gov"
       activeCardId: null,
       sideTab: "status", // "status" | "polls" | "party" | "foreign" | "advisors"
@@ -227,7 +290,7 @@
       seats: { chp: 134, ap: 240, msp: 0, mhp: 11, other: 65 },
       log: [
         {
-          date: "1965 Başlangıç",
+          date: leaderId === "feyzioglu" ? "1967 Kurultayı" : "1965 Başlangıç",
           text: `${L.name} ile yola çıkıldı (${L.routeName}).`
         }
       ],
@@ -245,6 +308,7 @@
     if (typeof s.orgut !== "number") s.orgut = 55;
     const before = {
       chp: beforePolls.chp,
+      dsp: beforePolls.dsp || 0,
       budget: s.budget,
       economy: s.economy,
       inflation: s.inflation,
@@ -253,6 +317,7 @@
       coupRisk: s.coupRisk,
       dissent: s.dissent,
       orgut: s.orgut,
+      kg: s.kontrgerillaHeat || 0,
       apRel: s.relations.ap,
       usa: s.foreign.usa,
       eu: s.foreign.eu,
@@ -267,6 +332,22 @@
     if (res.coupRisk) s.coupRisk = clamp(Math.round(s.coupRisk + res.coupRisk), 0, 100);
     if (res.dissent) s.dissent = clamp(Math.round(s.dissent + res.dissent), 0, 100);
     if (res.orgut) s.orgut = clamp(Math.round(s.orgut + res.orgut), 0, 100);
+    if (typeof res.kontrgerillaHeat === "number") {
+      s.kontrgerillaHeat = clamp(Math.round((s.kontrgerillaHeat || 0) + res.kontrgerillaHeat), 0, 100);
+    }
+    if (typeof res.setMc === "boolean") {
+      s.mcActive = res.setMc;
+    }
+    if (res.triggerMuhtira) {
+      s.pendingMuhtira = res.triggerMuhtira;
+    }
+    if (res.muhtiraDefiance) {
+      s.muhtiraDefiances = (s.muhtiraDefiances || 0) + 1;
+    }
+    if (res.immediateCoup) {
+      s.immediateCoupReason = res.coupReason || "Genelkurmay Muhtırası'na diklenmen üzerine ordu anında yönetime el koydu!";
+      s.coupRisk = 100;
+    }
 
     if (res.relations) {
       Object.keys(res.relations).forEach((p) => {
@@ -336,6 +417,57 @@
       shiftDemo(s, res.demoShift);
     }
 
+    if (res.foundDsp && !s.dspActive) {
+      // DSP is founded by Bülent Ecevit and takes ~HALF of CHP's votes!
+      s.dspActive = true;
+      const frac = typeof res.foundDsp === "number" ? res.foundDsp : 0.5;
+      Object.keys(s.demo).forEach((k) => {
+        const row = s.demo[k];
+        const weightMod = (k === "workers" || k === "youth") ? 1.12 : (k === "business" || k === "conservative") ? 0.86 : 1.0;
+        const taken = round1(clamp(row.chp * frac * weightMod, 1, Math.max(1, row.chp - 2)));
+        row.chp = round1(row.chp - taken);
+        row.dsp = round1((row.dsp || 0) + taken);
+        normalizeDemoRow(row);
+      });
+    }
+
+    if (res.dspBoost && s.dspActive) {
+      const frac = typeof res.dspBoost === "number" ? res.dspBoost : 0.15;
+      Object.keys(s.demo).forEach((k) => {
+        const row = s.demo[k];
+        const taken = round1(clamp(row.chp * frac, 0.5, Math.max(0.5, row.chp - 2)));
+        row.chp = round1(row.chp - taken);
+        row.dsp = round1((row.dsp || 0) + taken);
+        normalizeDemoRow(row);
+      });
+    }
+
+    if (res.reclaimChp) {
+      // Pro-Ecevit Extraordinary Congress succeeds! Ecevit's allies retake CHP and reunite DSP votes back into CHP!
+      s.leader = "ecevit";
+      s.advisors = [...D.LEADERS.ecevit.advisors];
+      s.factions = deepClone(D.LEADERS.ecevit.init.factions);
+      s.advisorCooldowns = {};
+      if (s.dspActive) {
+        Object.keys(s.demo).forEach((k) => {
+          const row = s.demo[k];
+          if ((row.dsp || 0) > 0) {
+            row.chp = clamp(round1(row.chp + row.dsp), 3, 58);
+            row.dsp = 0;
+            normalizeDemoRow(row);
+          }
+        });
+        s.dspActive = false;
+        s.dspReunited = true;
+        enforceChpCap(s);
+      }
+      if (s.startLeader === "feyzioglu") {
+        s.startLeader = "inonu_ecevit";
+        const targetIdx = D.getTimeline(s).findIndex((t) => t.id === "universite_isgalleri");
+        if (targetIdx > 0) s.turn = targetIdx - 1;
+      }
+    }
+
     if (res.switchLeader && D.LEADERS[res.switchLeader]) {
       s.leader = res.switchLeader;
       s.advisors = [...D.LEADERS[res.switchLeader].advisors];
@@ -358,6 +490,21 @@
       s.govStatus = "coalition";
       s.govLabel = "CHP–MSP Koalisyonu";
       s.ministries = ["interior", "economy", "foreign"];
+      s.everInPower = true;
+    } else if (res.forceCoalition === "minority") {
+      s.govStatus = "coalition";
+      s.govLabel = "CHP Azınlık Hükümeti";
+      s.ministries = ["interior", "economy", "foreign"];
+      s.everInPower = true;
+    } else if (res.forceCoalition === "mc") {
+      s.govStatus = "coalition";
+      s.govLabel = "Milliyetçi Cephe + CHP Koalisyonu";
+      s.ministries = ["interior", "economy", "defense"];
+      s.everInPower = true;
+    } else if (res.forceCoalition === "center_jr") {
+      s.govStatus = "coalition";
+      s.govLabel = "CHP Ortaklı Merkez Hükümeti";
+      s.ministries = ["economy", "foreign"];
       s.everInPower = true;
     } else if (res.forceCoalition === "grand") {
       s.govStatus = "grand_coalition";
@@ -384,6 +531,10 @@
     };
 
     addChip("CHP Oy", round1(afterPolls.chp - before.chp), false, "%");
+    if (Math.abs((afterPolls.dsp || 0) - before.dsp) >= 0.1) {
+      const dspDiff = round1((afterPolls.dsp || 0) - before.dsp);
+      chips.push({ text: `🕊️ DSP ${dspDiff > 0 ? "+" : ""}${dspDiff}%`, cls: dspDiff > 0 ? "neg" : "pos" });
+    }
     addChip("Kaynak", s.budget - before.budget);
     addChip("Ekonomi", s.economy - before.economy);
     addChip("Enflasyon", s.inflation - before.inflation, true, "%");
@@ -393,6 +544,7 @@
     addChip("Örgüt", s.orgut - before.orgut);
     addChip("AP İlişkisi", s.relations.ap - before.apRel);
     addChip("İç Gerilim", s.dissent - before.dissent, true);
+    addChip("🕵️ Kontrgerilla", (s.kontrgerillaHeat || 0) - before.kg, true);
     addChip("🇺🇸 ABD", s.foreign.usa - before.usa);
     addChip("🇪🇺 AB", s.foreign.eu - before.eu);
     addChip("🚩 SSCB", s.foreign.ussr - before.ussr);
@@ -415,6 +567,27 @@
     }
   }
 
+  function checkKontrgerillaTrigger(s) {
+    if (s.pendingKgEvent || s.pendingForeignCrisis) return;
+    if (!s.kgStagesSeen) s.kgStagesSeen = { supheli: false, suikast: false };
+    const heat = s.kontrgerillaHeat || 0;
+    if (heat >= 70 && !s.kgStagesSeen.suikast) {
+      s.pendingKgEvent = "kg_suikast_saldiri";
+      s.kgStagesSeen.suikast = true;
+    } else if (heat >= 35 && !s.kgStagesSeen.supheli) {
+      s.pendingKgEvent = "kg_supheli_hareketler";
+      s.kgStagesSeen.supheli = true;
+    }
+  }
+
+  function checkMuhtiraTrigger(s) {
+    if (s.pendingMuhtira) return;
+    if (getTurnYear(s.turn, s) >= 1971 && s.tskTrust <= 24 && (s.muhtiraCooldown || 0) <= 0) {
+      s.pendingMuhtira = "diklesme";
+      s.muhtiraCooldown = 6;
+    }
+  }
+
   function advanceTurnPassive(s) {
     const diff = D.DIFFICULTIES[s.difficulty];
     const passiveNotes = [];
@@ -424,6 +597,7 @@
       if (s.advisorCooldowns[k] > 0) s.advisorCooldowns[k] -= 1;
     });
     if (s.diplomacyCooldown > 0) s.diplomacyCooldown -= 1;
+    if (s.muhtiraCooldown > 0) s.muhtiraCooldown -= 1;
     if (s.foreignCrisisCooldowns) {
       ["ussr", "usa", "eu"].forEach((k) => {
         if (s.foreignCrisisCooldowns[k] > 0) s.foreignCrisisCooldowns[k] -= 1;
@@ -467,8 +641,8 @@
       passiveNotes.push("1965–72 İnönü–Ecevit dengesi");
     } else if (s.leader === "ecevit") {
       shiftDemo(s, { workers: 0.16, farmers: 0.12, youth: 0.16 });
-      if (s.tskTrust < 56 || s.violence > 44) {
-        s.coupRisk += Math.round(1.0 * diff.coupMultiplier);
+      if (s.tskTrust < 40 && s.violence > 58 && s.turn % 2 === 0) {
+        s.coupRisk = clamp(s.coupRisk + 1, 0, 100);
       }
       passiveNotes.push("Demokratik Sol ivmesi (Tarihsel tavan dengeli)");
     } else if (s.leader === "inonu") {
@@ -510,32 +684,42 @@
         shiftDemo(s, { workers: -0.7, middle: -0.7 });
         s.dissent = clamp(s.dissent + 2, 0, 100);
       }
+    } else if (s.mcActive) {
+      if (s.turn % 3 === 0) s.violence = clamp(s.violence + 1, 0, 100);
+      passiveNotes.push("⚔️ AP Milliyetçi Cephe iktidarda (MHP baskısı)");
     }
 
-    // 1970s escalating structural crisis & MODERATE steady coup risk pressure (67-turn calibrated)
+    // 1970s structural crisis & balanced (-50% reduced) coup risk pressure across 67 turns
     let coupPush = 0;
     if (year >= 1971 && year <= 1975) {
-      coupPush += 1.0;
-      if (s.turn % 2 === 0) s.violence = clamp(s.violence + 1, 0, 100);
+      coupPush += 0.45;
+      if (s.turn % 4 === 0) s.violence = clamp(s.violence + 1, 0, 100);
     } else if (year >= 1976) {
-      coupPush += 1.8;
-      s.violence = clamp(s.violence + 1, 0, 100);
-      if (s.turn % 2 === 0) {
+      coupPush += 0.9;
+      if (s.turn % 2 === 0) s.violence = clamp(s.violence + 1, 0, 100);
+      if (s.turn % 3 === 0) {
         s.economy = clamp(s.economy - 1, 0, 100);
         s.inflation = clamp(s.inflation + 1, 4, 120);
       }
-    } else if (year >= 1967) {
-      coupPush += 0.3;
     }
 
-    if (s.violence > 44) coupPush += Math.ceil((s.violence - 44) * 0.12);
-    if (s.economy < 46) coupPush += Math.ceil((46 - s.economy) * 0.12);
-    if (s.tskTrust < 52) coupPush += Math.ceil((52 - s.tskTrust) * 0.14);
-    if (s.violence < 32 && s.tskTrust >= 65 && s.economy >= 58) coupPush -= 2;
+    if (s.violence > 55) coupPush += (s.violence - 55) * 0.06;
+    if (s.economy < 38) coupPush += (38 - s.economy) * 0.06;
+    if (s.tskTrust < 40) coupPush += (40 - s.tskTrust) * 0.07;
+    if (s.violence < 42 && s.tskTrust >= 52 && s.economy >= 50) {
+      coupPush -= 1.4;
+    } else if (s.violence < 36 || s.tskTrust >= 64) {
+      coupPush -= 0.6;
+    }
 
-    const netCoup = Math.round(coupPush * diff.coupMultiplier);
-    s.coupRisk = clamp(Math.round(s.coupRisk + netCoup), 0, 100);
-    if (netCoup > 0) passiveNotes.push(`Dönem buhran baskısı (+${netCoup}% Darbe Riski)`);
+    s._coupAcc = (s._coupAcc || 0) + coupPush * diff.coupMultiplier;
+    const netCoup = s._coupAcc >= 0 ? Math.floor(s._coupAcc) : Math.ceil(s._coupAcc);
+    if (netCoup !== 0) {
+      s._coupAcc -= netCoup;
+      s.coupRisk = clamp(Math.round(s.coupRisk + netCoup), 0, 100);
+      if (netCoup > 0) passiveNotes.push(`Dönem buhran baskısı (+${netCoup}% Darbe Riski)`);
+      else passiveNotes.push(`İstikrarlı yönetim (${netCoup}% Darbe Riski)`);
+    }
 
     // Passive 1 budget every 5 turns (tighter management across 67 turns)
     if (s.turn > 0 && s.turn % 5 === 0) {
@@ -547,6 +731,19 @@
   }
 
   function checkLossOrEnding(s) {
+    if (s.immediateCoupReason) {
+      s.screen = "ending";
+      s.ending = {
+        grade: "F",
+        badge: "MUHTIRA REDDİ — ANINDA ASKERİ DARBE!",
+        tone: "danger",
+        title: "Orduyla Dikleşme Darbeyi Tetikledi — Tanklar TBMM'yi Kuşattı!",
+        text: s.immediateCoupReason,
+        note: "İpucu: Genelkurmay sıkıyönetim veya 24 Ocak gibi kritik konularda muhtıra verdiğinde TSK güvenin düşükse veya daha önce bir muhtıraya diklendiysen geri adım atmadan ilerlemek anında darbeye yol açar!"
+      };
+      return true;
+    }
+
     if (s.dissent >= 95) {
       s.screen = "ending";
       s.ending = {
@@ -573,14 +770,18 @@
       return true;
     }
 
-    if (s.turn >= MAX_TURNS) {
+    if (s.turn >= getMaxTurns(s)) {
       s.screen = "ending";
       const polls = computePolls(s);
       const inGovNow = s.govStatus !== "opposition";
       const coupHappened = isCoupTriggered(s);
 
       if (coupHappened) {
-        const stanceNote = s.finalStance === "resist"
+        const stanceNote = s.finalStance === "inonu_resist"
+          ? "95 yaşındaki İsmet Paşa komutanların yüzüne 'Meclis'e silah çekemezsiniz!' diyerek tarihe geçti, ancak tanklar yine de sokağa çıktı."
+          : s.finalStance === "inonu_pact"
+          ? "Paşa son ana kadar takvimli sivil çözüm için pazarlık ettiyse de tırmanan kriz nedeniyle MGK yönetime el koydu."
+          : s.finalStance === "resist"
           ? "Son anda darbeye açıkça karşı durarak Hamzakoy sürgününü göze aldın; tarih demokratik direnişini unutmadı."
           : s.finalStance === "protect"
           ? "Parti kadrolarını korumaya çalışsan da MGK tüm siyasi partileri kapattı."
@@ -593,7 +794,7 @@
           text: `Darbe riski %${s.coupRisk} seviyesindeyken sivil siyaset krizi aşamadı. TRT radyolarında Milli Güvenlik Konseyi 1 Numaralı Bildirisi okundu; TBMM feshedildi ve CHP kapatıldı.`,
           note: `${stanceNote} Yeniden deneyip 1980 Cumhurbaşkanlığı kilidini açarak ve sokak şiddetini düşürerek 12 Eylül'ü tarihten silebilirsin!`
         };
-      } else if (inGovNow && s.coupRisk < 40 && s.presidentResolved) {
+      } else if (inGovNow && s.coupRisk < 48 && s.presidentResolved) {
         s.ending = {
           grade: "S",
           badge: "TARİHİ ZAFER — 12 EYLÜL TARİHTEN SİLİNDİ!",
@@ -609,7 +810,7 @@
           tone: "good",
           title: "Demokrasi Kurtarıldı — Ordu Kışlasında Kaldı!",
           text: `Zorlu 1965–1980 buhranında darbe riskini %${s.coupRisk} düzeyinde frenledin ve 12 Eylül gerçekleşmedi! CHP bu süreçte ${s.turnsInPower} dönem iktidar sorumluluğu üstlendi.`,
-          note: "S-Derece Altın Son için 1980 finalinde iktidarda kalmayı, Cumhurbaşkanını seçtirmeyi ve darbe riskini %40 altına indirmeyi hedefle!"
+          note: "S-Derece Altın Son için 1980 finalinde iktidarda kalmayı, Cumhurbaşkanını seçtirmeyi ve darbe riskini %48 altına indirmeyi hedefle!"
         };
       } else {
         s.ending = {
@@ -658,16 +859,20 @@
     state.activeCardId = null;
     state.turn += 1;
 
-    // If we reached 12 Eylül 1980 and the player PREVENTED the coup, skip the coup passage straight to Victory!
-    const upcomingSlot = D.TIMELINE[state.turn];
+    // If we reached 12 Eylül 1980 (default branch) and the player PREVENTED the coup, skip the coup passage straight to Victory!
+    // (Inonu's "Eylül Sabahı" always plays because commanders come to Paşa's door BEFORE intervening!)
+    const activeTl = getActiveTimeline(state);
+    const upcomingSlot = activeTl[state.turn];
     if (upcomingSlot && upcomingSlot.id === "oniki_eylul_80" && !isCoupTriggered(state)) {
-      state.turn = MAX_TURNS;
+      state.turn = activeTl.length;
     }
 
     if (!checkLossOrEnding(state)) {
+      checkMuhtiraTrigger(state);
       checkForeignCrisisTrigger(state);
-      const nextSlot = D.TIMELINE[state.turn];
-      if (nextSlot && nextSlot.type === "election") {
+      checkKontrgerillaTrigger(state);
+      const nextSlot = getActiveTimeline(state)[state.turn];
+      if (!state.pendingMuhtira && nextSlot && nextSlot.type === "election") {
         triggerElection(nextSlot.year);
         return;
       }
@@ -749,6 +954,62 @@
     };
     state.pendingForeignCrisis = null;
     checkLossOrEnding(state);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resolveKontrgerillaEvent(choiceIdx) {
+    if (!state.pendingKgEvent) return;
+    const ev = D.getKontrgerillaEvent(state.pendingKgEvent, state);
+    if (!ev || !ev.choices[choiceIdx]) return;
+    pushUndo();
+    const ch = ev.choices[choiceIdx];
+    const res = ch.apply(state);
+    const chips = applyDelta(state, res);
+    state.log.unshift({
+      date: formatTurnDate(state.turn),
+      text: `Kontrgerilla Krizi: ${ch.title}`
+    });
+    state.lastOutcome = {
+      date: formatTurnDate(state.turn),
+      title: ch.title,
+      msg: res.msg,
+      chips,
+      passiveNotes: ["Güvenlik / Kontrgerilla krizi yanıtlandı"]
+    };
+    state.pendingKgEvent = null;
+    checkLossOrEnding(state);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resolveMuhtira(choiceIdx) {
+    if (!state.pendingMuhtira) return;
+    const ev = D.getMuhtiraEvent(state.pendingMuhtira, state);
+    if (!ev || !ev.choices[choiceIdx]) return;
+    pushUndo();
+    const ch = ev.choices[choiceIdx];
+    const res = ch.apply(state);
+    const chips = applyDelta(state, res);
+    state.log.unshift({
+      date: formatTurnDate(state.turn),
+      text: `Genelkurmay Muhtırası: ${ch.title}`
+    });
+    state.lastOutcome = {
+      date: formatTurnDate(state.turn),
+      title: ch.title,
+      msg: res.msg,
+      chips,
+      passiveNotes: ["Genelkurmay Muhtırası yanıtlandı"]
+    };
+    state.pendingMuhtira = null;
+    if (!checkLossOrEnding(state)) {
+      const curSlot = getActiveTimeline(state)[state.turn];
+      if (curSlot && curSlot.type === "election") {
+        triggerElection(curSlot.year);
+        return;
+      }
+    }
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -863,6 +1124,11 @@
     state.pendingElection = null;
     state.pendingCoalition = null;
     state.pickedMinistries = [];
+    if (state.govStatus !== "opposition") {
+      state.mcActive = false;
+    } else if (getTurnYear(state.turn) >= 1975 && state.leader === "ecevit") {
+      state.mcActive = true;
+    }
     state.screen = "play";
     state.turn += 1;
     state.selectedDeck = state.govStatus !== "opposition" ? "gov" : "party";
@@ -904,7 +1170,7 @@
     if (!state.foreignCrisisCooldowns) state.foreignCrisisCooldowns = { ussr: 0, usa: 0, eu: 0 };
     if (typeof state.diplomacyCooldown !== "number") state.diplomacyCooldown = 0;
     if (typeof state.orgut !== "number") state.orgut = 55;
-    state.turn = clamp(state.turn || 0, 0, MAX_TURNS - 1);
+    state.turn = clamp(state.turn || 0, 0, getMaxTurns(state) - 1);
     enforceChpCap(state);
     undoStack = [];
     closeModal();
@@ -959,13 +1225,14 @@
     const totalDots = 90;
     const blocs = [
       { color: "#b91c1c", dots: Math.round((seats.chp / 450) * totalDots) },
+      { color: "#0284c7", dots: seats.dsp ? Math.round((seats.dsp / 450) * totalDots) : 0 },
       { color: "#6d28d9", dots: Math.round((seats.other / 450) * totalDots) },
       { color: "#15803d", dots: Math.round((seats.msp / 450) * totalDots) },
       { color: "#1d4ed8", dots: Math.round((seats.ap / 450) * totalDots) },
       { color: "#b45309", dots: Math.round((seats.mhp / 450) * totalDots) }
     ];
     let sum = blocs.reduce((a, b) => a + b.dots, 0);
-    while (sum < totalDots) { blocs[3].dots++; sum++; }
+    while (sum < totalDots) { blocs[4].dots++; sum++; }
     while (sum > totalDots) {
       const biggest = blocs.reduce((m, b) => (b.dots > m.dots ? b : m), blocs[0]);
       biggest.dots--;
@@ -1016,6 +1283,7 @@
     return `
       <div class="fade-in">
         <div class="hero-box">
+          ${V && V.BANNERS ? `<figure class="event-banner-wrap" style="margin-bottom:14px"><img class="event-banner-img" style="max-height:205px" src="${V.BANNERS.kurultay}" alt="CHP Kurultayı 1965–1980" /><figcaption class="event-banner-cap"><span>Cumhuriyet Halk Partisi • Büyük Kurultay &amp; Alternatif Tarih</span><span>1965–1980</span></figcaption></figure>` : ""}
           <div class="tag-badge event">1965–1980 • ALTERNATİF TARİH SİMÜLASYONU</div>
           <h2 class="passage-title" style="margin-top:10px">Ekim 1965: Yenilginin Ertesi Günü ve Büyük Kurultay</h2>
           <div class="passage-body">
@@ -1046,8 +1314,13 @@
               (L) => `
               <div class="leader-card ${L.cssClass}">
                 <div>
-                  <div class="tag-badge">${L.routeName}</div>
-                  <h3 style="margin:10px 0 4px;font-size:1.3rem">${L.name}</h3>
+                  <div class="leader-portrait-box" style="margin-bottom:12px">
+                    ${renderPortraitHtml(L.id, true)}
+                    <div>
+                      <div class="tag-badge">${L.routeName}</div>
+                      <h3 style="margin:6px 0 0;font-size:1.22rem">${L.name}</h3>
+                    </div>
+                  </div>
                   <div class="quote-box" style="margin:8px 0 10px;font-size:0.86rem">${L.slogan}</div>
                   <p style="font-size:0.87rem;color:var(--ink-muted);margin:0 0 10px">${L.summary}</p>
                   <ul style="margin:0;padding-left:18px;font-size:0.82rem;color:var(--ink)">
@@ -1070,25 +1343,33 @@
     const polls = computePolls(state);
     const liveSeats = computeSeats(polls);
 
-    const coupColor = state.coupRisk >= 55 ? "var(--crimson)" : state.coupRisk >= 35 ? "var(--amber)" : "var(--green)";
+    const coupColor = state.coupRisk >= 65 ? "var(--crimson)" : state.coupRisk >= 42 ? "var(--amber)" : "var(--green)";
     const violColor = state.violence >= 55 ? "var(--crimson)" : state.violence >= 35 ? "var(--amber)" : "var(--green)";
     const ecoColor = state.economy >= 58 ? "var(--green)" : state.economy >= 42 ? "var(--amber)" : "var(--crimson)";
     const orgutVal = typeof state.orgut === "number" ? state.orgut : 55;
     const birlikVal = computeBirlik(state);
     const partiKriz = getPartiIciKriz(state);
-    const kurultayIdx = D.TIMELINE.findIndex((t) => t.id === "ya_ben_ya_bulent");
+    const kurultayIdx = getActiveTimeline(state).findIndex((t) => t.id === "ya_ben_ya_bulent");
     const kurultayKalan = Math.max(0, kurultayIdx - state.turn);
 
     let tabBody = "";
 
     if (state.sideTab === "status") {
       tabBody = `
-        <div class="stat-section-title">Siyasi Konum</div>
-        <div class="kv-row"><span class="kv-label">Lider &amp; Rota</span><span class="kv-val">${L.name}</span></div>
-        <div class="kv-row"><span class="kv-label">Çizgi</span><span class="kv-val" style="font-size:0.78rem">${L.routeName}</span></div>
-        <div class="kv-row"><span class="kv-label">Hükümet</span><span class="kv-val" style="color:${state.govStatus !== "opposition" ? "var(--green)" : "var(--ink-muted)"}">${state.govLabel}</span></div>
+        <div class="leader-portrait-box">
+          ${renderPortraitHtml(state.leader, false)}
+          <div style="min-width:0">
+            <div style="font-family:Georgia,serif;font-weight:700;font-size:0.95rem;line-height:1.2">${L.name}</div>
+            <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:2px">${L.routeName}</div>
+            <div style="font-size:0.75rem;font-weight:700;margin-top:3px;color:${state.govStatus !== "opposition" ? "var(--green)" : "var(--ink-muted)"}">${state.govLabel}</div>
+          </div>
+        </div>
         <div class="kv-row"><span class="kv-label">Parti Kaynağı</span><span class="kv-val mono">${state.budget} Kaynak</span></div>
-        <div class="kv-row"><span class="kv-label">Tahmini CHP Oyu</span><span class="kv-val mono" style="color:var(--crimson)">%${polls.chp} (${liveSeats.chp} mvk)</span></div>
+        <div class="kv-row"><span class="kv-label">${partyLogo("chp")}Tahmini CHP Oyu</span><span class="kv-val mono" style="color:var(--crimson)">%${polls.chp} (${liveSeats.chp} mvk)</span></div>
+        ${state.dspActive && polls.dsp > 0 ? `<div class="kv-row"><span class="kv-label">${partyLogo("dsp")}Rakip DSP (Ecevit)</span><span class="kv-val mono" style="color:#0284c7">%${polls.dsp} (${liveSeats.dsp} mvk)</span></div>` : ""}
+        ${state.mcActive ? `<div style="margin:6px 0;padding:6px 9px;border-radius:6px;background:rgba(180,83,9,0.12);border:1px solid var(--amber);color:var(--amber);font-size:0.75rem;font-weight:700">⚔️ AP Milliyetçi Cephe (AP+MSP+MHP) İktidarda</div>` : ""}
+        ${(state.kontrgerillaHeat || 0) > 0 ? `<div style="margin:6px 0;padding:6px 9px;border-radius:6px;background:rgba(185,28,28,0.08);border:1px solid var(--crimson);color:var(--crimson);font-size:0.75rem;font-weight:700">🕵️ Kontrgerilla Takibi: ${state.kontrgerillaHeat}/100${state.kontrgerillaHeat >= 35 ? " — Binalar önünde şüpheli hareketler!" : ""}</div>` : ""}
+        ${(state.muhtiraDefiances || 0) > 0 ? `<div style="margin:6px 0;padding:6px 9px;border-radius:6px;background:rgba(185,28,28,0.14);border:1px solid var(--crimson);color:var(--crimson);font-size:0.75rem;font-weight:700">🪖 Muhtıra Dikleşmesi: ${state.muhtiraDefiances}/2 (Sonraki red = Anında Darbe!)</div>` : ""}
 
         ${
           state.ministries.length
@@ -1106,7 +1387,7 @@
           </div>
           <div class="meter-track">
             <div class="meter-fill" style="width:${state.coupRisk}%;background:${coupColor}"></div>
-            <div class="meter-threshold" style="left:55%" title="12 Eylül Eşiği (%55)"></div>
+            <div class="meter-threshold" style="left:65%" title="12 Eylül Eşiği (%65)"></div>
           </div>
         </div>
 
@@ -1141,17 +1422,18 @@
         ${state.leader === "inonu_ecevit" ? `<div class="goal-check" style="color:var(--amber);font-weight:600">⏳ Mayıs 1972 Kurultayı: İnönü vs Ecevit (${kurultayKalan} dönem)</div>` : ""}
         <div class="goal-check">${state.everInPower ? "✅" : "⬜"} İktidara gel (${state.turnsInPower} dönem)</div>
         <div class="goal-check">${state.presidentResolved ? "✅" : "⬜"} 1980 Cumhurbaşkanı kilidini çöz</div>
-        <div class="goal-check">${state.coupRisk < 55 ? "✅" : "⚠️"} Darbe Riskini %55 altında tut (%${state.coupRisk})</div>
+        <div class="goal-check">${state.coupRisk < 65 ? "✅" : "⚠️"} Darbe Riskini %65 altında tut (%${state.coupRisk})</div>
       `;
     } else if (state.sideTab === "polls") {
       tabBody = `
         <div class="stat-section-title">Anketlere Göre TBMM (450 Sandalye)</div>
         ${renderHemicycleSVG(liveSeats)}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0 12px;font-size:0.78rem" class="mono">
-          <div><strong style="color:#b91c1c">● CHP:</strong> %${polls.chp} (${liveSeats.chp})</div>
-          <div><strong style="color:#1d4ed8">● AP:</strong> %${polls.ap} (${liveSeats.ap})</div>
-          <div><strong style="color:#15803d">● MSP:</strong> %${polls.msp} (${liveSeats.msp})</div>
-          <div><strong style="color:#b45309">● MHP:</strong> %${polls.mhp} (${liveSeats.mhp})</div>
+          <div>${partyLogo("chp")}<strong style="color:#b91c1c">CHP:</strong> %${polls.chp} (${liveSeats.chp})</div>
+          ${polls.dsp > 0 ? `<div>${partyLogo("dsp")}<strong style="color:#0284c7">DSP:</strong> %${polls.dsp} (${liveSeats.dsp})</div>` : ""}
+          <div>${partyLogo("ap")}<strong style="color:#1d4ed8">AP:</strong> %${polls.ap} (${liveSeats.ap})</div>
+          <div>${partyLogo("msp")}<strong style="color:#15803d">MSP:</strong> %${polls.msp} (${liveSeats.msp})</div>
+          <div>${partyLogo("mhp")}<strong style="color:#b45309">MHP:</strong> %${polls.mhp} (${liveSeats.mhp})</div>
           <div style="grid-column:1/-1"><strong style="color:#6d28d9">● Diğer (CGP/DP/Sol):</strong> %${polls.other} (${liveSeats.other})</div>
         </div>
 
@@ -1162,10 +1444,11 @@
             <div class="demo-row">
               <div class="demo-head">
                 <span>${dm.name} <span style="color:var(--ink-muted)">(%${dm.weight})</span></span>
-                <span class="mono" style="color:var(--crimson);font-weight:700">CHP %${Math.round(r.chp)}</span>
+                <span class="mono" style="color:var(--crimson);font-weight:700">CHP %${Math.round(r.chp)}${r.dsp > 0 ? ` <span style="color:#0284c7">/ DSP %${Math.round(r.dsp)}</span>` : ""}</span>
               </div>
-              <div class="demo-bar" title="CHP %${r.chp} | AP %${r.ap} | MSP %${r.msp} | MHP %${r.mhp} | Diğer %${r.other}">
+              <div class="demo-bar" title="CHP %${r.chp}${r.dsp > 0 ? ` | DSP %${r.dsp}` : ""} | AP %${r.ap} | MSP %${r.msp} | MHP %${r.mhp} | Diğer %${r.other}">
                 <div style="width:${r.chp}%;background:#b91c1c"></div>
+                ${r.dsp > 0 ? `<div style="width:${r.dsp}%;background:#0284c7"></div>` : ""}
                 <div style="width:${r.ap}%;background:#1d4ed8"></div>
                 <div style="width:${r.msp}%;background:#15803d"></div>
                 <div style="width:${r.mhp}%;background:#b45309"></div>
@@ -1208,7 +1491,7 @@
           .map(
             (p) => `
             <div class="kv-row">
-              <span class="kv-label">${p.name}</span>
+              <span class="kv-label">${partyLogo(p.k)}${p.name}</span>
               <span class="kv-val mono">${state.relations[p.k]}/100 (${relLabel(state.relations[p.k])})</span>
             </div>`
           )
@@ -1331,8 +1614,48 @@
   }
 
   function renderMainPlay() {
-    const dateStr = formatTurnDate(state.turn);
-    const progressPct = Math.round(((state.turn + 1) / MAX_TURNS) * 100);
+    const activeTl = getActiveTimeline(state);
+    const totalTurns = activeTl.length;
+    const dateStr = formatTurnDate(state.turn, state);
+    const progressPct = Math.round(((state.turn + 1) / totalTurns) * 100);
+
+    // 0a. Triggered Genelkurmay Muhtırası (Highest Priority!)
+    if (state.pendingMuhtira) {
+      const mEv = D.getMuhtiraEvent(state.pendingMuhtira, state);
+      if (mEv) {
+        return `
+          <div class="panel fade-in" style="border:2px solid var(--crimson)">
+            <div class="date-ribbon">
+              <span class="date-pill">${dateStr}</span>
+              <span class="tag-badge event">${mEv.tag}</span>
+              <span class="mono" style="font-size:0.78rem;color:var(--crimson);font-weight:800">GENELKURMAY ÜLTİMATOMU</span>
+            </div>
+
+            ${renderOutcomeBanner()}
+            ${renderEventBannerHtml("muhtira")}
+
+            <h2 class="passage-title party-emblem-lg" style="color:var(--crimson)">${partyLogo("tsk")}${mEv.title}</h2>
+            <div class="passage-body"><p>${mEv.body}</p></div>
+
+            <div class="choices-heading">Muhtıraya Yanıtını Ver:</div>
+            <div class="choice-list">
+              ${mEv.choices
+                .map(
+                  (c, i) => `
+                  <button class="choice-btn" onclick="window.__game.pickMuhtira(${i})">
+                    <div class="choice-top">
+                      <span class="choice-title">▸ ${c.title}</span>
+                    </div>
+                    <p class="choice-desc">${c.desc}</p>
+                    <p class="choice-hint">${c.hint}</p>
+                  </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
 
     // 0. Triggered Foreign Policy Crisis Event (USA / EU / USSR threshold!)
     if (state.pendingForeignCrisis) {
@@ -1371,7 +1694,45 @@
       }
     }
 
-    const slot = D.TIMELINE[state.turn];
+    // 0b. Triggered Kontrgerilla / Suspicious Activity Crisis Event (Ecevit route!)
+    if (state.pendingKgEvent) {
+      const kgEv = D.getKontrgerillaEvent(state.pendingKgEvent, state);
+      if (kgEv) {
+        return `
+          <div class="panel fade-in">
+            <div class="date-ribbon">
+              <span class="date-pill">${dateStr}</span>
+              <span class="tag-badge event">${kgEv.tag}</span>
+              <span class="mono" style="font-size:0.78rem;color:var(--crimson);font-weight:700">GÜVENLİK ALARMI</span>
+            </div>
+
+            ${renderOutcomeBanner()}
+            ${renderEventBannerHtml("kontrgerilla")}
+
+            <h2 class="passage-title party-emblem-lg">${partyLogo("kg")}${kgEv.title}</h2>
+            <div class="passage-body"><p>${kgEv.body}</p></div>
+
+            <div class="choices-heading">Acil Kararını Ver:</div>
+            <div class="choice-list">
+              ${kgEv.choices
+                .map(
+                  (c, i) => `
+                  <button class="choice-btn" onclick="window.__game.pickKg(${i})">
+                    <div class="choice-top">
+                      <span class="choice-title">▸ ${c.title}</span>
+                    </div>
+                    <p class="choice-desc">${c.desc}</p>
+                    <p class="choice-hint">${c.hint}</p>
+                  </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    const slot = activeTl[state.turn];
     const ev = slot && slot.type === "event" ? D.getTimelineEvent(slot.id, state) : null;
 
     // 1. Historical Event Passage
@@ -1383,10 +1744,11 @@
             <span class="date-pill">${dateStr}</span>
             <span class="tag-badge event">${ev.tag}</span>
             <span class="tag-badge ${inGovNow ? "gov" : "party"}">${inGovNow ? "🏛️ İktidar Konumu" : "🗣️ Ana Muhalefet Konumu"}</span>
-            <span class="mono" style="font-size:0.78rem;color:var(--ink-muted)">Dönem ${state.turn + 1} / ${MAX_TURNS} (%${progressPct})</span>
+            <span class="mono" style="font-size:0.78rem;color:var(--ink-muted)">Dönem ${state.turn + 1} / ${totalTurns} (%${progressPct})</span>
           </div>
 
           ${renderOutcomeBanner()}
+          ${renderEventBannerHtml(slot.id)}
 
           <h2 class="passage-title">${ev.title}</h2>
           <div class="passage-body"><p>${ev.body}</p></div>
@@ -1466,7 +1828,7 @@
         <div class="date-ribbon">
           <span class="date-pill">${dateStr}</span>
           <span class="tag-badge">STRATEJİ DÖNEMİ • KART SEÇ</span>
-          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted)">Dönem ${state.turn + 1} / ${MAX_TURNS} (%${progressPct})</span>
+          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted)">Dönem ${state.turn + 1} / ${totalTurns} (%${progressPct})</span>
         </div>
 
         ${renderOutcomeBanner()}
@@ -1542,10 +1904,11 @@
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:16px;font-size:0.84rem" class="mono">
-          <div class="log-item"><strong style="color:#b91c1c">CHP:</strong> %${p.chp} (${s.chp} mvk)</div>
-          <div class="log-item"><strong style="color:#1d4ed8">AP:</strong> %${p.ap} (${s.ap} mvk)</div>
-          <div class="log-item"><strong style="color:#15803d">${thirdLabel}:</strong> %${p.msp} (${s.msp} mvk)</div>
-          <div class="log-item"><strong style="color:#b45309">MHP:</strong> %${p.mhp} (${s.mhp} mvk)</div>
+          <div class="log-item">${partyLogo("chp")}<strong style="color:#b91c1c">CHP:</strong> %${p.chp} (${s.chp} mvk)</div>
+          ${p.dsp > 0 ? `<div class="log-item">${partyLogo("dsp")}<strong style="color:#0284c7">DSP (Ecevit):</strong> %${p.dsp} (${s.dsp} mvk)</div>` : ""}
+          <div class="log-item">${partyLogo("ap")}<strong style="color:#1d4ed8">AP:</strong> %${p.ap} (${s.ap} mvk)</div>
+          <div class="log-item">${partyLogo("msp")}<strong style="color:#15803d">${thirdLabel}:</strong> %${p.msp} (${s.msp} mvk)</div>
+          <div class="log-item">${partyLogo("mhp")}<strong style="color:#b45309">MHP:</strong> %${p.mhp} (${s.mhp} mvk)</div>
           <div class="log-item" style="grid-column:1/-1"><strong style="color:#6d28d9">${otherLabel}:</strong> %${p.other} (${s.other} mvk)</div>
         </div>
 
@@ -1659,7 +2022,14 @@
           <span class="mono" style="font-size:1.3rem;font-weight:800;color:${E.tone === "danger" ? "var(--crimson)" : "var(--green)"}">NOT: ${E.grade}</span>
         </div>
 
-        <h2 class="passage-title">${E.title}</h2>
+        ${renderEventBannerHtml(E.tone === "danger" ? "oniki_eylul_80" : "ya_ben_ya_bulent", E.tone === "danger" ? "12 Eylül 1980 • Demokrasi Kesintiye Uğradı" : "1980 • Kesintisiz Parlamenter Demokrasi Zaferi")}
+        <div class="leader-portrait-box" style="margin-bottom:14px">
+          ${renderPortraitHtml(state.leader, true)}
+          <div>
+            <h2 class="passage-title" style="margin:0">${E.title}</h2>
+            <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:4px">${L.name} • ${L.routeName}</div>
+          </div>
+        </div>
         <div class="passage-body"><p>${E.text}</p></div>
         <div class="quote-box">${E.note}</div>
 
@@ -1694,14 +2064,14 @@
     if (undoBtn) undoBtn.disabled = undoStack.length === 0 || state.screen === "start";
 
     if (state.screen === "start") {
-      if (sub) sub.textContent = "Türkiye Siyaseti & Demokrasi Simülasyonu • 1965–1980 • v2.0";
+      if (sub) sub.textContent = "Türkiye Siyaseti & Demokrasi Simülasyonu • 1965–1980 • v2.9";
       root.innerHTML = renderStart();
       return;
     }
 
     if (sub) {
       const L = D.LEADERS[state.leader];
-      sub.textContent = `${L.name} • ${L.routeName} • ${formatTurnDate(Math.min(state.turn, MAX_TURNS - 1))}`;
+      sub.textContent = `${L.name} • ${L.routeName} • ${formatTurnDate(Math.min(state.turn, getMaxTurns(state) - 1), state)}`;
     }
 
     if (state.screen === "ending") {
@@ -1772,7 +2142,7 @@
       commitTurn(choice.title, res, card.title);
     },
     pickEvent: (idx) => {
-      const slot = D.TIMELINE[state.turn];
+      const slot = getActiveTimeline(state)[state.turn];
       if (!slot || slot.type !== "event") return;
       const ev = D.getTimelineEvent(slot.id, state);
       if (!ev || !ev.choices || !ev.choices[idx]) return;
@@ -1783,6 +2153,8 @@
     advisor: (id) => useAdvisor(id),
     fp: (powerId, dir) => doForeignAction(powerId, dir),
     pickForeignCrisis: (idx) => resolveForeignCrisis(idx),
+    pickKg: (idx) => resolveKontrgerillaEvent(idx),
+    pickMuhtira: (idx) => resolveMuhtira(idx),
     coalition: (type) => chooseCoalitionType(type),
     toggleMin: (mId) => toggleMinistryPick(mId),
     confirmMin: () => confirmCoalitionMinistries(),
@@ -1808,6 +2180,18 @@
   document.getElementById("btn-restart").addEventListener("click", () => {
     window.__game.restart();
   });
+
+  // Hydrate top-left masthead emblem with official CHP logo
+  if (V && V.LOGO_SRCS && V.LOGO_SRCS.chp) {
+    const oldLogo = document.querySelector(".six-arrows-logo");
+    if (oldLogo) {
+      const img = document.createElement("img");
+      img.className = "masthead-logo-img";
+      img.src = V.LOGO_SRCS.chp;
+      img.alt = "CHP Resmi Logosu";
+      oldLogo.replaceWith(img);
+    }
+  }
 
   render();
 })();

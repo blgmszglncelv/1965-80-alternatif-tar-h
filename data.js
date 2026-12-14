@@ -12,26 +12,26 @@ window.CHP_DATA = (function () {
     rahat: {
       id: "rahat",
       name: "Rahat / Hikâye Modu",
-      desc: "Daha yüksek başlangıç kaynağı (+3 Kaynak), daha yavaş darbe riski artışı ve dengeli oy kaybı.",
-      startBudgetBonus: 3,
+      desc: "Daha rahat başlangıç kaynağı (+2 Kaynak), daha yumuşak darbe baskısı ve dengeli oy kaybı.",
+      startBudgetBonus: 2,
       coupMultiplier: 0.72,
       inonuBleed: 1.1
     },
     standart: {
       id: "standart",
-      name: "Standart (Önerilen)",
-      desc: "Dengeli ve adil tarihsel deneyim. Stratejik kararlarla hem iktidar hem 12 Eylül'ü önlemek mümkün.",
-      startBudgetBonus: 1,
+      name: "Standart (Tarihsel & Zorlu)",
+      desc: "Gerçekçi 1965–1980 dengesi: Orta hızda artan darbe riski, sıkı kaynak yönetimi ve tarihsel (+%3–5) oy tavanı.",
+      startBudgetBonus: 0,
       coupMultiplier: 1.0,
-      inonuBleed: 1.8
+      inonuBleed: 1.9
     },
     zor: {
       id: "zor",
-      name: "Tarihsel Buhran (Zor)",
-      desc: "1970'lerin acımasız gerçekliği: Sıkı bütçe, sert sokak şiddeti ve hızlı yükselen darbe riski.",
-      startBudgetBonus: 0,
-      coupMultiplier: 1.25,
-      inonuBleed: 2.4
+      name: "Tarihsel Buhran (Çok Zor)",
+      desc: "Acımasız 1970'ler buhranı: Çok kısıtlı bütçe, hızlı tırmanan sokak şiddeti ve yüksek darbe baskısı.",
+      startBudgetBonus: -1,
+      coupMultiplier: 1.28,
+      inonuBleed: 2.5
     }
   };
 
@@ -103,13 +103,13 @@ window.CHP_DATA = (function () {
       ],
       advisors: ["bulent_ecevit", "kemal_satir", "orhan_eyuboglu"],
       init: {
-        budget: 4,
-        inflation: 11,
-        economy: 59,
-        violence: 18,
-        tskTrust: 74,
-        coupRisk: 12,
-        dissent: 22,
+        budget: 3,
+        inflation: 12,
+        economy: 56,
+        violence: 20,
+        tskTrust: 72,
+        coupRisk: 14,
+        dissent: 24,
         relations: { ap: 44, msp: 34, center: 48, mhp: 16 },
         factions: {
           sol: { name: "Ortanın Solu (Ecevitçiler)", strength: 38, loyalty: 82 },
@@ -226,13 +226,13 @@ window.CHP_DATA = (function () {
       ],
       advisors: ["ferit_melen", "coskun_kirca", "kemal_satir"],
       init: {
-        budget: 5,
-        inflation: 10,
-        economy: 66,
-        violence: 24,
-        tskTrust: 68,
-        coupRisk: 14,
-        dissent: 26,
+        budget: 4,
+        inflation: 11,
+        economy: 63,
+        violence: 26,
+        tskTrust: 66,
+        coupRisk: 16,
+        dissent: 28,
         relations: { ap: 56, msp: 42, center: 68, mhp: 30 },
         factions: {
           sol: { name: "Kalan Sol Kanat", strength: 16, loyalty: 28 },
@@ -265,7 +265,7 @@ window.CHP_DATA = (function () {
       desc: "Köylü, işçi ve gençlik örgütlerini canlandırır: İşçi/Köylü/Gençlikte CHP oyu yükselir, +1 Kaynak.",
       effect: (s) => ({
         budget: 1,
-        demoShift: { workers: 2.5, farmers: 2, youth: 3 },
+        demoShift: { workers: 1.8, farmers: 1.4, youth: 2.2 },
         dissent: 3,
         msg: "Genel Sekreter Bülent Ecevit'in Anadolu turu partiye genç bir heyecan ve yeni üyeler kazandırdı!"
       })
@@ -293,8 +293,8 @@ window.CHP_DATA = (function () {
       desc: "Gençlik ve emekçi tabanını ateşler: İşçi ve Gençlikte CHP oyu yükselir, +1 Kaynak.",
       effect: (s) => ({
         budget: 1,
-        demoShift: { workers: 3, youth: 4, farmers: 1.5 },
-        dissent: 3,
+        demoShift: { workers: 2, youth: 2.8, farmers: 1 },
+        dissent: 4,
         msg: "Deniz Baykal'ın ateşli kürsü konuşmaları kentlerdeki işçi ve gençlik örgütlerini ayağa kaldırdı!"
       })
     },
@@ -365,7 +365,7 @@ window.CHP_DATA = (function () {
       desc: "Esnaf, orta sınıf ve muhafazakâr seçmenden AP oyu çeker, +1 Kaynak.",
       effect: (s) => ({
         budget: 1,
-        demoShift: { business: 6, middle: 4, conservative: 5 },
+        demoShift: { business: 3.5, middle: 2.5, conservative: 3 },
         economy: 3,
         msg: "Coşkun Kırca'nın Batı standartlarında hür teşebbüs vizyonu AP seçmenini CHP'ye çekti!"
       })
@@ -390,7 +390,7 @@ window.CHP_DATA = (function () {
           hint: "İşçiler ++, Gençlik +, AP'den hafif kayış",
           apply: (s) => ({
             budget: -1,
-            demoShift: { workers: s.leader === "feyzioglu" ? 2 : 3.5, youth: 2 },
+            demoShift: { workers: s.leader === "feyzioglu" ? 1.4 : 2.4, youth: 1.4 },
             msg: "Sanayi havzalarında ve işçi mahallelerinde CHP rüzgârı güçlendi."
           })
         },
@@ -401,7 +401,7 @@ window.CHP_DATA = (function () {
           hint: "Köylüler ++ (En büyük seçmen grubu!)",
           apply: (s) => ({
             budget: -1,
-            demoShift: { farmers: s.leader === "inonu" ? 2 : 3.5, conservative: 1 },
+            demoShift: { farmers: s.leader === "inonu" ? 1.4 : 2.3, conservative: 0.7 },
             msg: "Trakya'dan Orta Anadolu'ya köy kahvelerinde CHP'ye ilgi belirgin biçimde arttı."
           })
         },
@@ -412,7 +412,7 @@ window.CHP_DATA = (function () {
           hint: "Orta Sınıf ++, Esnaf ++, AP'den doğrudan oy çeker",
           apply: (s) => ({
             budget: -1,
-            demoShift: { middle: 3, business: s.leader === "feyzioglu" ? 4.5 : 2.5 },
+            demoShift: { middle: 2.1, business: s.leader === "feyzioglu" ? 3.2 : 1.8 },
             relations: { ap: -2 },
             msg: "Şehir merkezlerinde memur ve esnaf kesimi CHP'nin istikrar mesajına kulak verdi."
           })
@@ -423,7 +423,7 @@ window.CHP_DATA = (function () {
           desc: "Kaynak harcamadan gençlik ve kadın kollarıyla mahalle taraması yap.",
           hint: "Ücretsiz • Hafif genel oy artışı",
           apply: (s) => ({
-            demoShift: { workers: 1, farmers: 1, middle: 1 },
+            demoShift: { workers: 0.6, farmers: 0.5, middle: 0.6 },
             msg: "Gönüllü teşkilatların kapı kapı çalışması tabanı diri tuttu."
           })
         }
@@ -591,9 +591,9 @@ window.CHP_DATA = (function () {
           desc: "Laiklik, ulusal güvenlik ve parlamenter çözüm vurgusuyla TSK ile güven tazele.",
           hint: "TSK Güveni ++, Darbe Riski --",
           apply: (s) => ({
-            tskTrust: 8,
-            coupRisk: -6,
-            dissent: s.leader === "ecevit" ? 3 : 0,
+            tskTrust: 6,
+            coupRisk: -4,
+            dissent: s.leader === "ecevit" ? 4 : 1,
             msg: "Komuta kademesi, CHP'nin devlet bütünlüğü konusundaki kararlı mesajından memnuniyet duydu."
           })
         },
@@ -701,9 +701,9 @@ window.CHP_DATA = (function () {
           desc: "Köylüye kooperatif, traktör kredisi ve adil ürün fiyatı götür.",
           hint: "Köylü Oyu +++, Ekonomi +",
           apply: (s) => ({
-            demoShift: { farmers: 7, conservative: 2 },
-            economy: 4,
-            msg: "Köykent yatırımları ve tarım destekleri Anadolu köylüsünün CHP'ye akın etmesini sağladı!"
+            demoShift: { farmers: 3.5, conservative: 1 },
+            economy: 3,
+            msg: "Köykent yatırımları ve tarım destekleri Anadolu köylüsünün CHP'ye ilgisini artırdı!"
           })
         },
         {
@@ -767,10 +767,10 @@ window.CHP_DATA = (function () {
           desc: "TSK'nın teknik ihtiyaçlarını yerli sanayiyle karşıla; orduyu kışlasında ve mutlu tut.",
           hint: "TSK Güveni +++, Darbe Riski ---",
           apply: (s) => ({
-            tskTrust: 11,
-            coupRisk: -8,
-            economy: -2,
-            msg: "Milli savunma sanayii yatırımları komuta kademesinin sivil hükümete güvenini zirveye taşıdı!"
+            tskTrust: 9,
+            coupRisk: -6,
+            economy: -3,
+            msg: "Milli savunma sanayii yatırımları komuta kademesinin sivil hükümete güvenini güçlendirdi!"
           })
         },
         {
@@ -1091,9 +1091,10 @@ window.CHP_DATA = (function () {
                 hint: "🚀 YENİ ROTA: İşçi/Köylü/Gençlikte büyük oy sıçraması & yüksek iktidar potansiyeli; TSK biraz temkinli olur.",
                 apply: () => ({
                   switchLeader: "ecevit",
-                  dissent: -8,
-                  tskTrust: -10,
-                  demoShift: { workers: 4.5, farmers: 4, youth: 5.5 },
+                  dissent: -6,
+                  tskTrust: -12,
+                  coupRisk: 4,
+                  demoShift: { workers: 3, farmers: 2.8, youth: 4 },
                   msg: "TARİHİ DEĞİŞİM! 5. Olağanüstü Kurultay'da Bülent Ecevit Genel Başkan seçildi — Demokratik Sol dönemi başladı!"
                 })
               },
@@ -1211,14 +1212,14 @@ window.CHP_DATA = (function () {
             hint: "Muazzam oy patlaması (Tüm kesimler ++), TSK +++, Darbe Riski --; ancak ABD ambargosu ekonomiyi sarsacak!",
             apply: () => ({
               demoShift: inGov
-                ? { workers: 5, farmers: 7, middle: 6, conservative: 5, youth: 4 }
-                : { farmers: 3, middle: 3, conservative: 2 },
-              tskTrust: inGov ? 14 : 8,
-              coupRisk: inGov ? -10 : -5,
-              economy: inGov ? -9 : -4,
-              inflation: inGov ? 5 : 2,
+                ? { workers: 2.8, farmers: 3.8, middle: 3.2, conservative: 2.5, youth: 2 }
+                : { farmers: 1.8, middle: 1.8, conservative: 1.2 },
+              tskTrust: inGov ? 11 : 6,
+              coupRisk: inGov ? -7 : -4,
+              economy: inGov ? -11 : -5,
+              inflation: inGov ? 7 : 3,
               msg: inGov
-                ? "Kıbrıs Barış Harekâtı başarıyla gerçekleşti! Türkiye sokaklarında büyük coşku var, ancak ABD silah ambargosu kapıda."
+                ? "Kıbrıs Barış Harekâtı başarıyla gerçekleşti! Türkiye sokaklarında büyük coşku var, ancak ABD silah ambargosu ekonomiyi sert vuracak."
                 : "CHP'nin milli birlik duruşu toplumda ve orduda büyük saygı uyandırdı."
             })
           },
@@ -1494,8 +1495,8 @@ window.CHP_DATA = (function () {
               ? "✅ AP İLİŞKİSİ YETERLİ! Cumhurbaşkanı seçilir ve Darbe Riski -18 düşer!"
               : "Zorlu pazarlık (AP İlişkisi < 46): Yine de büyük uzlaşma adımı atılır (-10 Darbe Riski).",
             apply: () => s.relations.ap >= 46
-              ? { resolvePresident: true, coupRisk: -18, tskTrust: 9, violence: -7, relations: { ap: 10 }, msg: "TARİHİ KİLİT AÇILDI! TBMM ortak sivil adayı yeni Cumhurbaşkanı seçti — darbenin en büyük bahanesi çöktü!" }
-              : { resolvePresident: s.tskTrust >= 60, coupRisk: -10, relations: { ap: 8 }, violence: -4, msg: "Zorlu pazarlıklarla Meclis krizi büyük ölçüde yumuşatıldı!" }
+              ? { resolvePresident: true, coupRisk: -14, tskTrust: 7, violence: -6, relations: { ap: 10 }, msg: "TARİHİ KİLİT AÇILDI! TBMM ortak sivil adayı yeni Cumhurbaşkanı seçti — darbenin en büyük bahanesi çöktü!" }
+              : { resolvePresident: s.tskTrust >= 62, coupRisk: -8, relations: { ap: 8 }, violence: -3, msg: "Zorlu pazarlıklarla Meclis krizi büyük ölçüde yumuşatıldı!" }
           },
           {
             title: "Demokrat Bir Emekli Komutanı (Muhsin Batur) Ortak Aday Öner",

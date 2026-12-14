@@ -43,19 +43,43 @@
     row.other = clamp(round1(row.other + (100 - sum2)), 1, 88);
   }
 
+  function getChpSoftCap(s) {
+    // Historical benchmarks: 1969 = 27.4%, 1973 = 33.3%, 1977 = 41.4% -> allow max ~+3% to +5% above history!
+    if (s.leader === "inonu_ecevit") return 31.0;
+    if (s.leader === "inonu") return 30.0;
+    if (s.leader === "feyzioglu") {
+      if (s.turn < 18) return 35.0;
+      if (s.turn < 26) return 38.5;
+      return 41.0;
+    }
+    // Bülent Ecevit (1972-1980)
+    if (s.turn < 26) return 38.0; // 1973 election: real 33.3% -> max ~38% (+4.7%)
+    return 46.2; // 1977 election & 1980: real 41.4% -> max ~46.2% (+4.8%, enough for 226+ single-party!)
+  }
+
   function shiftDemo(s, shifts) {
     if (!shifts) return;
+    const currentChp = computePolls(s).chp;
+    const softCap = getChpSoftCap(s);
+
     Object.keys(shifts).forEach((demoId) => {
-      const delta = shifts[demoId];
+      let delta = shifts[demoId];
       const row = s.demo[demoId];
       if (!row || !delta) return;
-      row.chp = clamp(row.chp + delta, 3, 82);
+
       if (delta > 0) {
-        // Pull primarily from AP (especially Feyzioğlu) and Other
+        if (currentChp >= softCap) return;
+        // Smooth diminishing returns as CHP approaches the historical +3–5% ceiling
+        const capFactor = clamp((softCap - currentChp) / 6.5, 0.12, 1);
+        delta = round1(delta * capFactor);
+        if (delta <= 0) return;
+
+        row.chp = clamp(row.chp + delta, 3, 76);
         const apShare = s.leader === "feyzioglu" ? 0.72 : 0.55;
         row.ap = clamp(row.ap - delta * apShare, 4, 82);
         row.other = clamp(row.other - delta * (1 - apShare), 2, 70);
       } else {
+        row.chp = clamp(row.chp + delta, 3, 76);
         const loss = Math.abs(delta);
         if (s.leader === "inonu") {
           row.ap += loss * 0.52;
@@ -92,11 +116,12 @@
   }
 
   function computeSeats(polls) {
-    const wChp = Math.pow(polls.chp, 1.07);
-    const wAp = Math.pow(polls.ap, 1.07);
-    const wMsp = Math.pow(polls.msp, 0.97);
-    const wMhp = Math.pow(polls.mhp, 0.91);
-    const wOth = Math.pow(polls.other, 0.87);
+    // 1970s Turkish D'Hondt calibration: 41.4% -> ~211-213 seats (real 1977), 44.5%+ -> 226+ seats!
+    const wChp = Math.pow(polls.chp, 1.12);
+    const wAp = Math.pow(polls.ap, 1.12);
+    const wMsp = Math.pow(polls.msp, 0.90);
+    const wMhp = Math.pow(polls.mhp, 0.88);
+    const wOth = Math.pow(polls.other, 0.80);
     const tot = wChp + wAp + wMsp + wMhp + wOth;
 
     const chp = Math.round((wChp / tot) * 450);
@@ -261,15 +286,15 @@
     // Leader passive mechanics
     if (s.leader === "inonu_ecevit") {
       // 1965-1972 Historical Duo: AP rural dominance + GP split vs Ecevit's urban organizing
-      shiftDemo(s, { workers: 0.25, youth: 0.3, farmers: -0.35, conservative: -0.3 });
-      s.coupRisk -= 1;
-      passiveNotes.push("1965–72 İnönü–Ecevit dengesi (AP/GP kırsal baskısı, -1 Darbe Riski)");
+      shiftDemo(s, { workers: 0.2, youth: 0.25, farmers: -0.35, conservative: -0.3 });
+      if (s.turn % 2 === 0) s.coupRisk -= 1;
+      passiveNotes.push("1965–72 İnönü–Ecevit dengesi (AP/GP kırsal baskısı)");
     } else if (s.leader === "ecevit") {
-      shiftDemo(s, { workers: 0.35, farmers: 0.25, youth: 0.35 });
-      if (s.tskTrust < 52 || s.violence > 48) {
+      shiftDemo(s, { workers: 0.22, farmers: 0.16, youth: 0.22 });
+      if (s.tskTrust < 56 || s.violence > 44) {
         s.coupRisk += Math.round(1.5 * diff.coupMultiplier);
       }
-      passiveNotes.push("Demokratik Sol taban ivmesi (+İşçi/Köylü/Gençlik)");
+      passiveNotes.push("Demokratik Sol ivmesi (Tarihsel tavan dengeli)");
     } else if (s.leader === "inonu") {
       // Explicit user request: heavy vote bleed if İnönü stays after 1972!
       const b = diff.inonuBleed;
@@ -279,12 +304,12 @@
         youth: -(b * 1.4),
         middle: -(b * 0.5)
       });
-      s.coupRisk -= 2;
+      s.coupRisk -= 1;
       s.tskTrust = clamp(s.tskTrust + 1, 0, 100);
-      passiveNotes.push("1972 Sonrası İnönü aşınması (Ağır oy kaybı, -2 Darbe Riski)");
+      passiveNotes.push("1972 Sonrası İnönü aşınması (Ağır oy kaybı, -1 Darbe kalkanı)");
     } else if (s.leader === "feyzioglu") {
       // Explicit user request: Center-Right CHP steals from AP, strong economy, street tension
-      shiftDemo(s, { business: 1.2, conservative: 0.9, farmers: 0.5, workers: -0.9, youth: -1.1 });
+      shiftDemo(s, { business: 0.7, conservative: 0.5, farmers: 0.3, workers: -0.7, youth: -0.9 });
       s.economy = clamp(s.economy + 1, 0, 100);
       s.violence = clamp(s.violence + 2, 0, 100);
       passiveNotes.push("Merkez Sağ çizgi (+AP'den oy & Ekonomi, +2 Sokak Şiddeti)");
@@ -296,27 +321,43 @@
       s.turnsInPower += 1;
       if (s.govStatus === "grand_coalition") {
         s.coupRisk -= 2;
-        s.violence = clamp(s.violence - 2, 0, 100);
+        s.violence = clamp(s.violence - 1, 0, 100);
       }
-      if (s.economy < 40) {
-        shiftDemo(s, { workers: -0.8, middle: -0.8 });
+      if (s.economy < 44) {
+        shiftDemo(s, { workers: -0.9, middle: -0.9 });
+        s.dissent = clamp(s.dissent + 2, 0, 100);
       }
     }
 
-    // Structural 1970s pressure (gradual & transparent)
+    // 1970s escalating structural crisis & MODERATE steady coup risk pressure
     let coupPush = 0;
-    if (s.turn >= 18) s.violence = clamp(s.violence + 1, 0, 100); // Late 70s polarization
-    if (s.violence > 50) coupPush += Math.ceil((s.violence - 50) * 0.14);
-    if (s.economy < 44) coupPush += Math.ceil((44 - s.economy) * 0.14);
-    if (s.tskTrust < 46) coupPush += Math.ceil((46 - s.tskTrust) * 0.18);
-    if (s.violence < 34 && s.tskTrust >= 60 && s.economy >= 55) coupPush -= 2;
+    if (s.turn >= 14 && s.turn < 30) {
+      // 1971–1975 period: moderate steady tension
+      coupPush += 1.5;
+      s.violence = clamp(s.violence + 1, 0, 100);
+    } else if (s.turn >= 30) {
+      // 1976–1980 period: late-70s polarization & oil-shock strain
+      coupPush += 2.5;
+      s.violence = clamp(s.violence + 2, 0, 100);
+      s.economy = clamp(s.economy - 1, 0, 100);
+      s.inflation = clamp(s.inflation + 1, 4, 120);
+    } else if (s.turn >= 6) {
+      coupPush += 0.5;
+    }
 
-    s.coupRisk = clamp(Math.round(s.coupRisk + coupPush * diff.coupMultiplier), 0, 100);
+    if (s.violence > 42) coupPush += Math.ceil((s.violence - 42) * 0.16);
+    if (s.economy < 48) coupPush += Math.ceil((48 - s.economy) * 0.15);
+    if (s.tskTrust < 52) coupPush += Math.ceil((52 - s.tskTrust) * 0.18);
+    if (s.violence < 32 && s.tskTrust >= 65 && s.economy >= 58) coupPush -= 2;
 
-    // Passive 1 budget every 3 turns (annual dues)
-    if (s.turn > 0 && s.turn % 3 === 0) {
+    const netCoup = Math.round(coupPush * diff.coupMultiplier);
+    s.coupRisk = clamp(Math.round(s.coupRisk + netCoup), 0, 100);
+    if (netCoup > 0) passiveNotes.push(`1970'ler buhran baskısı (+${netCoup}% Darbe Riski)`);
+
+    // Passive 1 budget every 4 turns (tighter management)
+    if (s.turn > 0 && s.turn % 4 === 0) {
       s.budget = clamp(s.budget + 1, 0, 15);
-      passiveNotes.push("Yıllık üye aidatı (+1 Kaynak)");
+      passiveNotes.push("Üye aidatı (+1 Kaynak)");
     }
 
     return passiveNotes;

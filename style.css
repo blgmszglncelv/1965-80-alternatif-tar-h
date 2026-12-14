@@ -1,0 +1,867 @@
+/* ============================================================================
+   CHP: Alternatif Bir Tarih (1965–1980)
+   Inspired by "Social Democracy: An Alternate History" editorial web layout
+   ============================================================================ */
+
+:root {
+  --bg: #f5f1e6;
+  --surface: #fffdf8;
+  --surface-alt: #efe9da;
+  --border: #d5cbb8;
+  --border-strong: #b4a78f;
+  --ink: #1e1b18;
+  --ink-muted: #5c5449;
+  --crimson: #b91c1c;
+  --crimson-soft: rgba(185, 28, 28, 0.08);
+  --navy: #1d4ed8;
+  --navy-soft: rgba(29, 78, 216, 0.08);
+  --green: #15803d;
+  --green-soft: rgba(21, 128, 61, 0.1);
+  --amber: #b45309;
+  --amber-soft: rgba(180, 83, 9, 0.1);
+  --purple: #6d28d9;
+  --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+}
+
+body.dark-theme {
+  --bg: #151412;
+  --surface: #1e1c19;
+  --surface-alt: #272420;
+  --border: #3a352e;
+  --border-strong: #574f44;
+  --ink: #f3efe6;
+  --ink-muted: #aca292;
+  --crimson: #ef4444;
+  --crimson-soft: rgba(239, 68, 68, 0.14);
+  --navy: #60a5fa;
+  --navy-soft: rgba(96, 165, 250, 0.14);
+  --green: #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.14);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.14);
+  --purple: #a78bfa;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .serif {
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", Times, serif;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 14px 16px 36px;
+}
+
+/* ---------- Masthead ---------- */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 3px double var(--border-strong);
+}
+
+.masthead-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.six-arrows-logo {
+  flex-shrink: 0;
+  box-shadow: var(--shadow);
+  border-radius: 8px;
+}
+
+.masthead-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.masthead-sub {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.masthead-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.top-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+}
+
+.top-btn:hover:not(:disabled) {
+  border-color: var(--crimson);
+  background: var(--crimson-soft);
+}
+
+.top-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.top-btn.danger-outline {
+  color: var(--crimson);
+}
+
+/* ---------- Two-Column SPD Layout ---------- */
+.spd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .spd-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+
+.panel + .panel {
+  margin-top: 14px;
+}
+
+/* ---------- Story / Passage Area (SPD Signature) ---------- */
+.date-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.date-pill {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  color: var(--crimson);
+}
+
+.tag-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+}
+
+.tag-badge.event {
+  border-color: var(--crimson);
+  background: var(--crimson-soft);
+  color: var(--crimson);
+}
+
+.tag-badge.gov {
+  border-color: var(--navy);
+  background: var(--navy-soft);
+  color: var(--navy);
+}
+
+.tag-badge.party {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.passage-title {
+  margin: 0 0 10px;
+  font-size: 1.48rem;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.passage-body {
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: 1.02rem;
+  line-height: 1.68;
+  color: var(--ink);
+  margin: 0 0 16px;
+}
+
+.passage-body p {
+  margin: 0 0 10px;
+}
+
+.quote-box {
+  border-left: 3px solid var(--crimson);
+  background: var(--surface-alt);
+  padding: 10px 14px;
+  margin: 12px 0 16px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ---------- SPD Choice List ---------- */
+.choices-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 16px 0 8px;
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--crimson);
+  border-radius: 7px;
+  padding: 12px 14px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+
+.choice-btn:hover:not(:disabled) {
+  background: var(--crimson-soft);
+  border-color: var(--crimson);
+  transform: translateX(2px);
+}
+
+.choice-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-left-color: var(--border-strong);
+}
+
+.choice-btn.gov-choice {
+  border-left-color: var(--navy);
+}
+
+.choice-btn.gov-choice:hover:not(:disabled) {
+  background: var(--navy-soft);
+  border-color: var(--navy);
+}
+
+.choice-btn.safe-choice {
+  border-left-color: var(--green);
+}
+
+.choice-btn.safe-choice:hover:not(:disabled) {
+  background: var(--green-soft);
+  border-color: var(--green);
+}
+
+.choice-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.choice-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.choice-cost {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.choice-desc {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.choice-hint {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------- Card Hand Grid (SPD Monthly Hand) ---------- */
+.deck-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.deck-pill {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.deck-pill.active {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #fff;
+}
+
+.deck-pill.active.gov-tab {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.card-hand {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .card-hand {
+    grid-template-columns: 1fr;
+  }
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--crimson);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.action-card.gov-card {
+  border-top-color: var(--navy);
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: var(--crimson);
+}
+
+.action-card.gov-card:hover {
+  border-color: var(--navy);
+}
+
+.action-card-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.action-card-title {
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.action-card-desc {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- Outcome Banner ---------- */
+.outcome-banner {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--green);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.outcome-banner.warn {
+  border-left-color: var(--amber);
+}
+
+.outcome-banner.danger {
+  border-left-color: var(--crimson);
+}
+
+.delta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.delta-chip {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.delta-chip.pos {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.delta-chip.neg {
+  color: var(--crimson);
+  border-color: var(--crimson);
+}
+
+.delta-chip.neu {
+  color: var(--ink-muted);
+}
+
+/* ---------- Sidebar (Exact SPD Right Status Panel) ---------- */
+.sidebar-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+}
+
+.side-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.side-tab {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-align: center;
+}
+
+.side-tab.active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.stat-section-title {
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 12px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-section-title:first-child {
+  margin-top: 0;
+}
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.86rem;
+}
+
+.kv-label {
+  color: var(--ink-muted);
+}
+
+.kv-val {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.meter-wrap {
+  margin: 6px 0 9px;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 3px;
+}
+
+.meter-track {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.meter-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  opacity: 0.55;
+}
+
+.ministry-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.ministry-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--navy-soft);
+  color: var(--navy);
+  border: 1px solid var(--navy);
+}
+
+/* ---------- Demographic Stacked Bars ---------- */
+.demo-row {
+  margin-bottom: 9px;
+}
+
+.demo-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 3px;
+}
+
+.demo-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+/* ---------- Advisors ---------- */
+.advisor-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.advisor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.advisor-name {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.advisor-role {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.advisor-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--crimson);
+  background: var(--surface);
+  color: var(--crimson);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.advisor-btn:hover:not(:disabled) {
+  background: var(--crimson);
+  color: #fff;
+}
+
+.advisor-btn:disabled {
+  opacity: 0.45;
+  border-color: var(--border-strong);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+/* ---------- Start Screen & Leader Cards ---------- */
+.hero-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.diff-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.diff-btn {
+  padding: 7px 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.diff-btn.active {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #fff;
+}
+
+.leader-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 920px) {
+  .leader-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leader-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--crimson);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+
+.leader-card.inonu { border-top-color: var(--amber); }
+.leader-card.feyzioglu { border-top-color: var(--navy); }
+
+.primary-cta {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 7px;
+  border: none;
+  background: var(--crimson);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-cta:hover {
+  opacity: 0.92;
+}
+
+.primary-cta.navy { background: var(--navy); }
+.primary-cta.amber { background: var(--amber); }
+
+/* ---------- Ministry Picker Grid ---------- */
+.ministry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.ministry-pick {
+  text-align: left;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ministry-pick.selected {
+  border-color: var(--navy);
+  background: var(--navy-soft);
+}
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-alt);
+  margin-bottom: 8px;
+}
+
+.goal-check {
+  font-size: 0.82rem;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.log-item {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+}
+
+.fade-in {
+  animation: fadeIn 0.22s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

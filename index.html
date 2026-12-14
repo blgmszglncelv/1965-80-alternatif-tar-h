@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cumhuriyet Halk Partisi: Alternatif Bir Tarih (1965–1980)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Masthead Bar (SPD style) -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <svg class="six-arrows-logo" width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="8" fill="#b91c1c" />
+          <g stroke="#fff8f0" stroke-width="2.6" stroke-linecap="round">
+            <line x1="13" y1="50" x2="25" y2="14"/>
+            <line x1="19" y1="50" x2="31" y2="14"/>
+            <line x1="25" y1="50" x2="37" y2="14"/>
+            <line x1="31" y1="50" x2="43" y2="14"/>
+            <line x1="37" y1="50" x2="49" y2="14"/>
+            <line x1="43" y1="50" x2="53" y2="18"/>
+          </g>
+          <g fill="#fff8f0">
+            <polygon points="25,11 21,18 27,17"/>
+            <polygon points="31,11 27,18 33,17"/>
+            <polygon points="37,11 33,18 39,17"/>
+            <polygon points="43,11 39,18 45,17"/>
+            <polygon points="49,11 45,18 51,17"/>
+            <polygon points="54,15 49,21 54,21"/>
+          </g>
+        </svg>
+        <div>
+          <h1 class="masthead-title">Cumhuriyet Halk Partisi: Alternatif Bir Tarih</h1>
+          <div class="masthead-sub" id="masthead-sub">Türkiye Siyaseti &amp; Demokrasi Simülasyonu • 1965–1980</div>
+        </div>
+      </div>
+
+      <div class="masthead-controls">
+        <button class="top-btn" id="btn-undo" title="Son hamleyi geri al" disabled>↩ Geri Al</button>
+        <button class="top-btn" id="btn-save" title="Oyunu kaydet veya yükle">💾 Kaydet / Yükle</button>
+        <button class="top-btn" id="btn-theme" title="Açık / Koyu Arşiv Teması">🌓 Tema</button>
+        <button class="top-btn danger-outline" id="btn-restart" title="Baştan başla">Yeni Oyun</button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="game-root" class="game-root"></main>
+  </div>
+
+  <!-- Save / Load Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Kayıt Defteri (Kaydet / Yükle)</h3>
+        <button class="top-btn" id="btn-close-modal">Kapat ✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>

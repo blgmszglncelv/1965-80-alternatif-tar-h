@@ -500,11 +500,47 @@ h1, h2, h3, h4, .serif {
 
 .side-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 10px;
+}
+
+.fp-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 11px;
+  margin-bottom: 10px;
+}
+
+.fp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.fp-btn {
+  padding: 5px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fp-btn:hover:not(:disabled) {
+  border-color: var(--crimson);
+  background: var(--crimson-soft);
+}
+
+.fp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .side-tab {

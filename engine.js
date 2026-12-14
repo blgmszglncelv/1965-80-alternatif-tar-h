@@ -10,17 +10,40 @@
   const round1 = (v) => Math.round(v * 10) / 10;
   const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
-  const SEASONS = ["İlkbahar", "Yaz", "Kış"];
-  const MAX_TURNS = 44; // 1966 İlkbahar (0) -> 1980 Yaz (43)
+  const MAX_TURNS = D.TIMELINE.length; // 67 dönem: 1965 Yaz -> 12 Eylül 1980
 
   function formatTurnDate(turn) {
-    const year = 1966 + Math.floor(turn / 3);
-    const season = SEASONS[turn % 3];
-    if (turn === 43) return "Eylül 1980";
-    if (turn === 11) return "Ekim 1969";
-    if (turn === 23) return "Ekim 1973";
-    if (turn === 34) return "Haziran 1977";
-    return `${year} ${season}`;
+    const idx = clamp(turn, 0, MAX_TURNS - 1);
+    return D.TIMELINE[idx] ? D.TIMELINE[idx].date : "12 Eylül 1980";
+  }
+
+  function getTurnYear(turn) {
+    const m = formatTurnDate(turn).match(/\d{4}/);
+    return m ? parseInt(m[0], 10) : 1965;
+  }
+
+  function computeBirlik(s) {
+    const ecevit = s.factions && s.factions.sol ? s.factions.sol.loyalty : 50;
+    const gelenek = s.factions && s.factions.merkez ? s.factions.merkez.loyalty : 50;
+    const sol = s.factions && s.factions.genclik ? s.factions.genclik.loyalty : 50;
+    const enAz = Math.min(ecevit, gelenek, sol);
+    return clamp(Math.round(100 - Math.abs(ecevit - gelenek) / 2 - Math.max(0, 40 - enAz)), 0, 100);
+  }
+
+  function getPartiIciKriz(s) {
+    const birlik = computeBirlik(s);
+    const gelenek = s.factions && s.factions.merkez ? s.factions.merkez.loyalty : 50;
+    const sol = s.factions && s.factions.genclik ? s.factions.genclik.loyalty : 50;
+    const orgut = typeof s.orgut === "number" ? s.orgut : 55;
+    if (birlik < 35) return "Olağanüstü kurultay için imza toplanıyor!";
+    if (gelenek < 20) return "Gelenekçiler kopmanın eşiğinde.";
+    if (sol < 20) return "Sol kanat ve gençlik partiden uzaklaşıyor.";
+    if (orgut < 25) return "İl örgütleri çalışmayı bıraktı.";
+    return null;
+  }
+
+  function isCoupTriggered(s) {
+    return s.coupRisk >= 55 || (!s.presidentResolved && s.coupRisk >= 48);
   }
 
   // --------------------------------------------------------------------------
@@ -45,21 +68,39 @@
 
   function getChpSoftCap(s) {
     // Historical benchmarks: 1969 = 27.4%, 1973 = 33.3%, 1977 = 41.4% -> allow max ~+3% to +5% above history!
-    if (s.leader === "inonu_ecevit") return 31.0;
-    if (s.leader === "inonu") return 30.0;
+    const year = getTurnYear(s.turn);
+    if (s.leader === "inonu_ecevit") return 30.5;
+    if (s.leader === "inonu") return 29.5;
     if (s.leader === "feyzioglu") {
-      if (s.turn < 18) return 35.0;
-      if (s.turn < 26) return 38.5;
-      return 41.0;
+      if (year < 1972) return 34.5;
+      if (year <= 1974) return 38.0;
+      return 40.5;
     }
     // Bülent Ecevit (1972-1980)
-    if (s.turn < 26) return 38.0; // 1973 election: real 33.3% -> max ~38% (+4.7%)
-    return 46.2; // 1977 election & 1980: real 41.4% -> max ~46.2% (+4.8%, enough for 226+ single-party!)
+    if (year <= 1974) return 37.8; // 1973 election: real 33.3% -> max ~37.8% (+4.5%)
+    return 45.8; // 1977 election & 1980: real 41.4% -> max ~45.8% (+4.4%, enough for 226+ single-party!)
+  }
+
+  function enforceChpCap(s) {
+    const softCap = getChpSoftCap(s);
+    const current = computePolls(s).chp;
+    if (current <= softCap) return;
+    const ratio = softCap / current;
+    Object.keys(s.demo).forEach((k) => {
+      const row = s.demo[k];
+      const oldChp = row.chp;
+      const newChp = clamp(round1(oldChp * ratio), 3, 58);
+      const excess = oldChp - newChp;
+      row.chp = newChp;
+      row.ap = clamp(round1(row.ap + excess * 0.58), 4, 82);
+      row.msp = clamp(round1(row.msp + excess * 0.17), 2, 40);
+      row.other = clamp(round1(row.other + excess * 0.25), 2, 70);
+      normalizeDemoRow(row);
+    });
   }
 
   function shiftDemo(s, shifts) {
     if (!shifts) return;
-    const currentChp = computePolls(s).chp;
     const softCap = getChpSoftCap(s);
 
     Object.keys(shifts).forEach((demoId) => {
@@ -68,18 +109,19 @@
       if (!row || !delta) return;
 
       if (delta > 0) {
+        const currentChp = computePolls(s).chp;
         if (currentChp >= softCap) return;
         // Smooth diminishing returns as CHP approaches the historical +3–5% ceiling
-        const capFactor = clamp((softCap - currentChp) / 6.5, 0.12, 1);
+        const capFactor = clamp((softCap - currentChp) / 7.5, 0.1, 1);
         delta = round1(delta * capFactor);
         if (delta <= 0) return;
 
-        row.chp = clamp(row.chp + delta, 3, 76);
+        row.chp = clamp(row.chp + delta, 3, 58);
         const apShare = s.leader === "feyzioglu" ? 0.72 : 0.55;
         row.ap = clamp(row.ap - delta * apShare, 4, 82);
         row.other = clamp(row.other - delta * (1 - apShare), 2, 70);
       } else {
-        row.chp = clamp(row.chp + delta, 3, 76);
+        row.chp = clamp(row.chp + delta, 3, 58);
         const loss = Math.abs(delta);
         if (s.leader === "inonu") {
           row.ap += loss * 0.52;
@@ -96,6 +138,8 @@
       }
       normalizeDemoRow(row);
     });
+
+    enforceChpCap(s);
   }
 
   function computePolls(s) {
@@ -116,12 +160,12 @@
   }
 
   function computeSeats(polls) {
-    // 1970s Turkish D'Hondt calibration: 41.4% -> ~211-213 seats (real 1977), 44.5%+ -> 226+ seats!
+    // 1970s Turkish D'Hondt calibration: 1973 CHP 33.3% -> ~184, MSP 11.8% -> ~45-48; 1977 CHP 41.4% -> ~207-212, 44.8%+ -> 226+
     const wChp = Math.pow(polls.chp, 1.12);
     const wAp = Math.pow(polls.ap, 1.12);
-    const wMsp = Math.pow(polls.msp, 0.90);
+    const wMsp = Math.pow(polls.msp, 1.02);
     const wMhp = Math.pow(polls.mhp, 0.88);
-    const wOth = Math.pow(polls.other, 0.80);
+    const wOth = Math.pow(polls.other, 0.84);
     const tot = wChp + wAp + wMsp + wMhp + wOth;
 
     const chp = Math.round((wChp / tot) * 450);
@@ -156,8 +200,13 @@
       tskTrust: L.init.tskTrust,
       coupRisk: L.init.coupRisk,
       dissent: L.init.dissent,
+      orgut: typeof L.init.orgut === "number" ? L.init.orgut : 55,
       relations: deepClone(L.init.relations),
       factions: deepClone(L.init.factions),
+      foreign: leaderId === "feyzioglu" ? { usa: 64, eu: 56, ussr: 18 } : { usa: 52, eu: 52, ussr: 34 },
+      diplomacyCooldown: 0,
+      pendingForeignCrisis: null,
+      foreignCrisisCooldowns: { ussr: 0, usa: 0, eu: 0 },
       demo,
       advisors: [...L.advisors],
       advisorCooldowns: {},
@@ -167,9 +216,10 @@
       everInPower: false,
       turnsInPower: 0,
       presidentResolved: false,
+      finalStance: null,
       selectedDeck: "party", // "party" | "gov"
       activeCardId: null,
-      sideTab: "status", // "status" | "polls" | "party" | "advisors"
+      sideTab: "status", // "status" | "polls" | "party" | "foreign" | "advisors"
       lastOutcome: null,
       pendingElection: null,
       pendingCoalition: null,
@@ -177,8 +227,8 @@
       seats: { chp: 134, ap: 240, msp: 0, mhp: 11, other: 65 },
       log: [
         {
-          date: "1966 Kurultayı",
-          text: `${L.name} Genel Başkan seçildi (${L.routeName}).`
+          date: "1965 Başlangıç",
+          text: `${L.name} ile yola çıkıldı (${L.routeName}).`
         }
       ],
       ending: null
@@ -191,6 +241,8 @@
   // --------------------------------------------------------------------------
   function applyDelta(s, res) {
     const beforePolls = computePolls(s);
+    if (!s.foreign) s.foreign = { usa: 52, eu: 52, ussr: 34 };
+    if (typeof s.orgut !== "number") s.orgut = 55;
     const before = {
       chp: beforePolls.chp,
       budget: s.budget,
@@ -200,7 +252,11 @@
       tskTrust: s.tskTrust,
       coupRisk: s.coupRisk,
       dissent: s.dissent,
-      apRel: s.relations.ap
+      orgut: s.orgut,
+      apRel: s.relations.ap,
+      usa: s.foreign.usa,
+      eu: s.foreign.eu,
+      ussr: s.foreign.ussr
     };
 
     if (res.budget) s.budget = clamp(s.budget + res.budget, 0, 15);
@@ -210,6 +266,7 @@
     if (res.tskTrust) s.tskTrust = clamp(Math.round(s.tskTrust + res.tskTrust), 0, 100);
     if (res.coupRisk) s.coupRisk = clamp(Math.round(s.coupRisk + res.coupRisk), 0, 100);
     if (res.dissent) s.dissent = clamp(Math.round(s.dissent + res.dissent), 0, 100);
+    if (res.orgut) s.orgut = clamp(Math.round(s.orgut + res.orgut), 0, 100);
 
     if (res.relations) {
       Object.keys(res.relations).forEach((p) => {
@@ -219,10 +276,60 @@
       });
     }
 
+    if (res.foreign) {
+      ["usa", "eu", "ussr"].forEach((k) => {
+        if (typeof res.foreign[k] === "number") {
+          s.foreign[k] = clamp(Math.round(s.foreign[k] + res.foreign[k]), 0, 100);
+        }
+      });
+    }
+
     if (res.factionLoyalty) {
       Object.keys(s.factions).forEach((fk) => {
-        s.factions[fk].loyalty = clamp(s.factions[fk].loyalty + res.factionLoyalty, 5, 100);
+        s.factions[fk].loyalty = clamp(s.factions[fk].loyalty + res.factionLoyalty, 0, 100);
       });
+    }
+
+    if (res.factionDeltas) {
+      Object.keys(res.factionDeltas).forEach((fk) => {
+        if (s.factions[fk] && typeof res.factionDeltas[fk] === "number") {
+          s.factions[fk].loyalty = clamp(Math.round(s.factions[fk].loyalty + res.factionDeltas[fk]), 0, 100);
+        }
+      });
+    }
+
+    if (res.rightSplit) {
+      // Authentic 1970-1973 Turkish Right Fragmentation: AP loses votes to DP (other) & Erbakan's MSP!
+      const splits = {
+        dp_1970: {
+          farmers: { ap: -5, other: 4, msp: 1 },
+          business: { ap: -6, other: 4.5, msp: 1.5 },
+          conservative: { ap: -5, other: 3, msp: 2 }
+        },
+        msp_1972: {
+          farmers: { ap: -4, msp: 3, other: 1 },
+          business: { ap: -4, msp: 3, other: 1 },
+          conservative: { ap: -9, msp: 8, other: 1 },
+          workers: { ap: -2, msp: 2 }
+        },
+        msp_1973: {
+          farmers: { ap: -4, msp: 3, other: 1 },
+          business: { ap: -4, msp: 2.5, other: 1.5 },
+          conservative: { ap: -8, msp: 7, other: 1 },
+          middle: { ap: -2, msp: 1.5, other: 0.5 }
+        }
+      }[res.rightSplit];
+      if (splits) {
+        Object.keys(splits).forEach((dk) => {
+          const row = s.demo[dk];
+          const sp = splits[dk];
+          if (!row) return;
+          if (sp.ap) row.ap = clamp(row.ap + sp.ap, 8, 82);
+          if (sp.msp) row.msp = clamp(row.msp + sp.msp, 2, 48);
+          if (sp.other) row.other = clamp(row.other + sp.other, 2, 65);
+          normalizeDemoRow(row);
+        });
+      }
     }
 
     if (res.demoShift) {
@@ -236,10 +343,21 @@
       s.advisorCooldowns = {};
     }
 
+    if (res.leaveGovernment) {
+      s.govStatus = "opposition";
+      s.govLabel = "Ana Muhalefet";
+      s.ministries = [];
+    }
+
     if (res.forceCoalition === "gunes_motel") {
       s.govStatus = "coalition";
       s.govLabel = "CHP + 11 Bağımsız Hükümeti";
       s.ministries = ["interior", "economy", "labor", "foreign"];
+      s.everInPower = true;
+    } else if (res.forceCoalition === "msp") {
+      s.govStatus = "coalition";
+      s.govLabel = "CHP–MSP Koalisyonu";
+      s.ministries = ["interior", "economy", "foreign"];
       s.everInPower = true;
     } else if (res.forceCoalition === "grand") {
       s.govStatus = "grand_coalition";
@@ -250,6 +368,10 @@
 
     if (res.resolvePresident) {
       s.presidentResolved = true;
+    }
+
+    if (res.finalStance) {
+      s.finalStance = res.finalStance;
     }
 
     const afterPolls = computePolls(s);
@@ -268,51 +390,112 @@
     addChip("Şiddet", s.violence - before.violence, true);
     addChip("TSK", s.tskTrust - before.tskTrust);
     addChip("Darbe Riski", s.coupRisk - before.coupRisk, true, "%");
+    addChip("Örgüt", s.orgut - before.orgut);
     addChip("AP İlişkisi", s.relations.ap - before.apRel);
     addChip("İç Gerilim", s.dissent - before.dissent, true);
+    addChip("🇺🇸 ABD", s.foreign.usa - before.usa);
+    addChip("🇪🇺 AB", s.foreign.eu - before.eu);
+    addChip("🚩 SSCB", s.foreign.ussr - before.ussr);
 
     return chips;
+  }
+
+  function checkForeignCrisisTrigger(s) {
+    if (!s.foreign || s.pendingForeignCrisis) return;
+    if (!s.foreignCrisisCooldowns) s.foreignCrisisCooldowns = { ussr: 0, usa: 0, eu: 0 };
+    if (s.foreign.ussr >= 72 && (s.foreignCrisisCooldowns.ussr || 0) <= 0) {
+      s.pendingForeignCrisis = "ussr_warning";
+      s.foreignCrisisCooldowns.ussr = 5;
+    } else if (s.foreign.usa >= 78 && (s.foreignCrisisCooldowns.usa || 0) <= 0) {
+      s.pendingForeignCrisis = "usa_revolt";
+      s.foreignCrisisCooldowns.usa = 5;
+    } else if (s.foreign.eu >= 78 && (s.foreignCrisisCooldowns.eu || 0) <= 0) {
+      s.pendingForeignCrisis = "eu_revolt";
+      s.foreignCrisisCooldowns.eu = 5;
+    }
   }
 
   function advanceTurnPassive(s) {
     const diff = D.DIFFICULTIES[s.difficulty];
     const passiveNotes = [];
 
-    // Reduce advisor cooldowns
+    // Reduce advisor & diplomacy cooldowns
     Object.keys(s.advisorCooldowns).forEach((k) => {
       if (s.advisorCooldowns[k] > 0) s.advisorCooldowns[k] -= 1;
     });
+    if (s.diplomacyCooldown > 0) s.diplomacyCooldown -= 1;
+    if (s.foreignCrisisCooldowns) {
+      ["ussr", "usa", "eu"].forEach((k) => {
+        if (s.foreignCrisisCooldowns[k] > 0) s.foreignCrisisCooldowns[k] -= 1;
+      });
+    }
 
-    // Leader passive mechanics
+    // Foreign Policy passive buffs & drawbacks
+    if (s.foreign) {
+      if (s.foreign.usa >= 62) {
+        s.tskTrust = clamp(s.tskTrust + 1, 0, 100);
+        s.economy = clamp(s.economy + 1, 0, 100);
+        passiveNotes.push("🇺🇸 ABD/NATO desteği (+1 TSK, +1 Ekonomi)");
+      } else if (s.foreign.usa <= 25) {
+        s.economy = clamp(s.economy - 2, 0, 100);
+        passiveNotes.push("🇺🇸 ABD ambargo baskısı (-2 Ekonomi)");
+      }
+      if (s.foreign.eu >= 62) {
+        s.economy = clamp(s.economy + 2, 0, 100);
+        s.coupRisk = clamp(s.coupRisk - 1, 0, 100);
+        passiveNotes.push("🇪🇺 AET/AB kredisi & kalkanı (+2 Ekonomi, -1 Darbe)");
+      } else if (s.foreign.eu <= 25) {
+        s.economy = clamp(s.economy - 1, 0, 100);
+        s.coupRisk = clamp(s.coupRisk + 1, 0, 100);
+        passiveNotes.push("🇪🇺 Avrupa desteği zayıf (-1 Ekonomi, +1 Darbe)");
+      }
+      if (s.foreign.ussr >= 52) {
+        s.economy = clamp(s.economy + 2, 0, 100);
+        shiftDemo(s, { workers: 0.25, youth: 0.25 });
+        passiveNotes.push("🚩 SSCB ağır sanayi kredisi (+2 Ekonomi)");
+      } else if (s.foreign.ussr <= 18) {
+        s.dissent = clamp(s.dissent + 1, 0, 100);
+      }
+    }
+
+    // Leader passive mechanics (calibrated for 67-turn timeline)
+    const year = getTurnYear(s.turn);
     if (s.leader === "inonu_ecevit") {
       // 1965-1972 Historical Duo: AP rural dominance + GP split vs Ecevit's urban organizing
-      shiftDemo(s, { workers: 0.2, youth: 0.25, farmers: -0.35, conservative: -0.3 });
-      if (s.turn % 2 === 0) s.coupRisk -= 1;
-      passiveNotes.push("1965–72 İnönü–Ecevit dengesi (AP/GP kırsal baskısı)");
+      shiftDemo(s, { workers: 0.15, youth: 0.2, farmers: -0.25, conservative: -0.2 });
+      if (s.turn % 3 === 0) s.coupRisk -= 1;
+      passiveNotes.push("1965–72 İnönü–Ecevit dengesi");
     } else if (s.leader === "ecevit") {
-      shiftDemo(s, { workers: 0.22, farmers: 0.16, youth: 0.22 });
+      shiftDemo(s, { workers: 0.16, farmers: 0.12, youth: 0.16 });
       if (s.tskTrust < 56 || s.violence > 44) {
-        s.coupRisk += Math.round(1.5 * diff.coupMultiplier);
+        s.coupRisk += Math.round(1.0 * diff.coupMultiplier);
       }
       passiveNotes.push("Demokratik Sol ivmesi (Tarihsel tavan dengeli)");
     } else if (s.leader === "inonu") {
       // Explicit user request: heavy vote bleed if İnönü stays after 1972!
-      const b = diff.inonuBleed;
+      const b = diff.inonuBleed * 0.78;
       shiftDemo(s, {
         workers: -(b * 1.1),
         farmers: -(b * 0.9),
         youth: -(b * 1.4),
         middle: -(b * 0.5)
       });
-      s.coupRisk -= 1;
+      if (s.turn % 2 === 0) s.coupRisk -= 1;
       s.tskTrust = clamp(s.tskTrust + 1, 0, 100);
-      passiveNotes.push("1972 Sonrası İnönü aşınması (Ağır oy kaybı, -1 Darbe kalkanı)");
+      passiveNotes.push("1972 Sonrası İnönü aşınması (Ağır oy kaybı, TSK kalkanı)");
     } else if (s.leader === "feyzioglu") {
       // Explicit user request: Center-Right CHP steals from AP, strong economy, street tension
-      shiftDemo(s, { business: 0.7, conservative: 0.5, farmers: 0.3, workers: -0.7, youth: -0.9 });
-      s.economy = clamp(s.economy + 1, 0, 100);
-      s.violence = clamp(s.violence + 2, 0, 100);
-      passiveNotes.push("Merkez Sağ çizgi (+AP'den oy & Ekonomi, +2 Sokak Şiddeti)");
+      shiftDemo(s, { business: 0.5, conservative: 0.35, farmers: 0.2, workers: -0.5, youth: -0.65 });
+      if (s.turn % 2 === 0) s.economy = clamp(s.economy + 1, 0, 100);
+      s.violence = clamp(s.violence + 1, 0, 100);
+      passiveNotes.push("Merkez Sağ çizgi (+AP'den oy & Ekonomi, +1 Şiddet)");
+    }
+
+    // Party-internal crisis check from Olaylar.java
+    const kriz = getPartiIciKriz(s);
+    if (kriz) {
+      s.dissent = clamp(s.dissent + 2, 0, 100);
+      passiveNotes.push(`⚠️ Parti Krizi: ${kriz} (+2 Gerilim)`);
     }
 
     // Power tracking & Coalition stability
@@ -324,38 +507,38 @@
         s.violence = clamp(s.violence - 1, 0, 100);
       }
       if (s.economy < 44) {
-        shiftDemo(s, { workers: -0.9, middle: -0.9 });
+        shiftDemo(s, { workers: -0.7, middle: -0.7 });
         s.dissent = clamp(s.dissent + 2, 0, 100);
       }
     }
 
-    // 1970s escalating structural crisis & MODERATE steady coup risk pressure
+    // 1970s escalating structural crisis & MODERATE steady coup risk pressure (67-turn calibrated)
     let coupPush = 0;
-    if (s.turn >= 14 && s.turn < 30) {
-      // 1971–1975 period: moderate steady tension
-      coupPush += 1.5;
+    if (year >= 1971 && year <= 1975) {
+      coupPush += 1.0;
+      if (s.turn % 2 === 0) s.violence = clamp(s.violence + 1, 0, 100);
+    } else if (year >= 1976) {
+      coupPush += 1.8;
       s.violence = clamp(s.violence + 1, 0, 100);
-    } else if (s.turn >= 30) {
-      // 1976–1980 period: late-70s polarization & oil-shock strain
-      coupPush += 2.5;
-      s.violence = clamp(s.violence + 2, 0, 100);
-      s.economy = clamp(s.economy - 1, 0, 100);
-      s.inflation = clamp(s.inflation + 1, 4, 120);
-    } else if (s.turn >= 6) {
-      coupPush += 0.5;
+      if (s.turn % 2 === 0) {
+        s.economy = clamp(s.economy - 1, 0, 100);
+        s.inflation = clamp(s.inflation + 1, 4, 120);
+      }
+    } else if (year >= 1967) {
+      coupPush += 0.3;
     }
 
-    if (s.violence > 42) coupPush += Math.ceil((s.violence - 42) * 0.16);
-    if (s.economy < 48) coupPush += Math.ceil((48 - s.economy) * 0.15);
-    if (s.tskTrust < 52) coupPush += Math.ceil((52 - s.tskTrust) * 0.18);
+    if (s.violence > 44) coupPush += Math.ceil((s.violence - 44) * 0.12);
+    if (s.economy < 46) coupPush += Math.ceil((46 - s.economy) * 0.12);
+    if (s.tskTrust < 52) coupPush += Math.ceil((52 - s.tskTrust) * 0.14);
     if (s.violence < 32 && s.tskTrust >= 65 && s.economy >= 58) coupPush -= 2;
 
     const netCoup = Math.round(coupPush * diff.coupMultiplier);
     s.coupRisk = clamp(Math.round(s.coupRisk + netCoup), 0, 100);
-    if (netCoup > 0) passiveNotes.push(`1970'ler buhran baskısı (+${netCoup}% Darbe Riski)`);
+    if (netCoup > 0) passiveNotes.push(`Dönem buhran baskısı (+${netCoup}% Darbe Riski)`);
 
-    // Passive 1 budget every 4 turns (tighter management)
-    if (s.turn > 0 && s.turn % 4 === 0) {
+    // Passive 1 budget every 5 turns (tighter management across 67 turns)
+    if (s.turn > 0 && s.turn % 5 === 0) {
       s.budget = clamp(s.budget + 1, 0, 15);
       passiveNotes.push("Üye aidatı (+1 Kaynak)");
     }
@@ -377,7 +560,7 @@
       return true;
     }
 
-    if (s.turn >= 15 && s.coupRisk >= 95) {
+    if (getTurnYear(s.turn) >= 1971 && s.coupRisk >= 95) {
       s.screen = "ending";
       s.ending = {
         grade: "F",
@@ -394,16 +577,21 @@
       s.screen = "ending";
       const polls = computePolls(s);
       const inGovNow = s.govStatus !== "opposition";
-      const coupHappened = s.coupRisk >= 55 || (!s.presidentResolved && s.coupRisk >= 48);
+      const coupHappened = isCoupTriggered(s);
 
       if (coupHappened) {
+        const stanceNote = s.finalStance === "resist"
+          ? "Son anda darbeye açıkça karşı durarak Hamzakoy sürgününü göze aldın; tarih demokratik direnişini unutmadı."
+          : s.finalStance === "protect"
+          ? "Parti kadrolarını korumaya çalışsan da MGK tüm siyasi partileri kapattı."
+          : "Gerçek tarihte de 12 Eylül 1980'de Kenan Evren liderliğindeki MGK yönetime el koydu.";
         s.ending = {
           grade: s.everInPower ? "D" : "F",
           badge: "12 EYLÜL 1980 ASKERİ DARBESİ",
           tone: "danger",
           title: "12 Eylül 1980 Sabahı 04:00: Bayrak Harekâtı Gerçekleşti!",
           text: `Darbe riski %${s.coupRisk} seviyesindeyken sivil siyaset krizi aşamadı. TRT radyolarında Milli Güvenlik Konseyi 1 Numaralı Bildirisi okundu; TBMM feshedildi ve CHP kapatıldı.`,
-          note: "Gerçek tarihte de 12 Eylül 1980'de Kenan Evren liderliğindeki MGK yönetime el koydu. Yeniden deneyip Cumhurbaşkanlığı kilidini açarak ve sokak şiddetini düşürerek tarihi değiştirebilirsin!"
+          note: `${stanceNote} Yeniden deneyip 1980 Cumhurbaşkanlığı kilidini açarak ve sokak şiddetini düşürerek 12 Eylül'ü tarihten silebilirsin!`
         };
       } else if (inGovNow && s.coupRisk < 40 && s.presidentResolved) {
         s.ending = {
@@ -470,10 +658,17 @@
     state.activeCardId = null;
     state.turn += 1;
 
+    // If we reached 12 Eylül 1980 and the player PREVENTED the coup, skip the coup passage straight to Victory!
+    const upcomingSlot = D.TIMELINE[state.turn];
+    if (upcomingSlot && upcomingSlot.id === "oniki_eylul_80" && !isCoupTriggered(state)) {
+      state.turn = MAX_TURNS;
+    }
+
     if (!checkLossOrEnding(state)) {
-      const nextEv = D.getHistoricalEvent(state.turn, state);
-      if (nextEv && nextEv.isElection) {
-        triggerElection(nextEv.electionYear);
+      checkForeignCrisisTrigger(state);
+      const nextSlot = D.TIMELINE[state.turn];
+      if (nextSlot && nextSlot.type === "election") {
+        triggerElection(nextSlot.year);
         return;
       }
     }
@@ -505,6 +700,55 @@
     state.seats = seats;
     state.pendingElection = { year, polls, seats, isHistorical1969 };
     state.screen = "election";
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function doForeignAction(powerId, dir) {
+    if (state.screen !== "play" || state.diplomacyCooldown > 0 || state.pendingForeignCrisis) return;
+    const fp = D.FOREIGN_POWERS.find((p) => p.id === powerId);
+    if (!fp) return;
+    pushUndo();
+    const res = dir === "closer" ? fp.closer(state) : fp.distance(state);
+    const chips = applyDelta(state, res);
+    state.diplomacyCooldown = 2;
+    state.log.unshift({
+      date: formatTurnDate(state.turn),
+      text: `Dış Politika (${fp.name}): ${dir === "closer" ? fp.closerLabel : fp.distanceLabel}`
+    });
+    state.lastOutcome = {
+      date: formatTurnDate(state.turn),
+      title: `Dış Politika Hamlesi — ${fp.flag} ${fp.name}`,
+      msg: res.msg,
+      chips,
+      passiveNotes: ["Dış politika hamlesi dönem harcamaz (2 dönem bekleme süresi)"]
+    };
+    checkForeignCrisisTrigger(state);
+    checkLossOrEnding(state);
+    render();
+  }
+
+  function resolveForeignCrisis(choiceIdx) {
+    if (!state.pendingForeignCrisis) return;
+    const ev = D.getForeignCrisisEvent(state.pendingForeignCrisis, state);
+    if (!ev || !ev.choices[choiceIdx]) return;
+    pushUndo();
+    const ch = ev.choices[choiceIdx];
+    const res = ch.apply(state);
+    const chips = applyDelta(state, res);
+    state.log.unshift({
+      date: formatTurnDate(state.turn),
+      text: `Dış Politika Krizi: ${ch.title}`
+    });
+    state.lastOutcome = {
+      date: formatTurnDate(state.turn),
+      title: ch.title,
+      msg: res.msg,
+      chips,
+      passiveNotes: ["Dış politika krizi çözüldü"]
+    };
+    state.pendingForeignCrisis = null;
+    checkLossOrEnding(state);
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -558,7 +802,8 @@
       });
     } else {
       // Coalition -> Open SPD-style Ministry Picker!
-      const quota = type === "center" ? 4 : 3;
+      // AP Büyük Koalisyonu is historically very hard: Demirel only concedes 2 ministries to CHP!
+      const quota = type === "center" ? 4 : type === "grand" ? 2 : 3;
       const labels = {
         grand: "CHP–AP Büyük Koalisyonu",
         msp: "CHP–MSP Koalisyonu",
@@ -597,9 +842,9 @@
     state.everInPower = true;
 
     const bonus = pc.type === "grand"
-      ? { coupRisk: -10, violence: -6, relations: { ap: 10 }, dissent: 4, msg: "Tarihi CHP–AP Büyük Koalisyonu güvenoyu aldı! Seçtiğin bakanlıkların Hükümet Kartları artık destende." }
+      ? { coupRisk: -10, violence: -6, relations: { ap: 6 }, dissent: 14, msg: "Zorlu CHP–AP Büyük Koalisyonu güvenoyu aldı! Tabanda sert tepki (+14 İç Gerilim) ama darbe riski geriledi." }
       : pc.type === "msp"
-      ? { relations: { msp: 8 }, tskTrust: -3, economy: 3, msg: "CHP–MSP Koalisyonu güvenoyu aldı! Seçtiğin bakanlıkların Hükümet Kartları açıldı." }
+      ? { relations: { msp: 10 }, tskTrust: -4, economy: 3, msg: "Tarihi 1974 ruhuyla CHP–MSP Koalisyonu güvenoyu aldı! Seçtiğin 3 bakanlığın Hükümet Kartları açıldı." }
       : { economy: 5, tskTrust: 4, relations: { center: 8 }, msg: "CHP–Merkez Koalisyonu güvenoyu aldı! Seçtiğin bakanlıklar senin kontrolünde." };
 
     finishElection(`${pe.year} Seçimi: ${pc.label} kuruldu (${pe.seats.chp} CHP sandalyesi).`, bonus);
@@ -655,6 +900,12 @@
     const all = loadAllSaves();
     if (!all[slot]) return;
     state = deepClone(all[slot].state);
+    if (!state.foreign) state.foreign = { usa: 52, eu: 52, ussr: 34 };
+    if (!state.foreignCrisisCooldowns) state.foreignCrisisCooldowns = { ussr: 0, usa: 0, eu: 0 };
+    if (typeof state.diplomacyCooldown !== "number") state.diplomacyCooldown = 0;
+    if (typeof state.orgut !== "number") state.orgut = 55;
+    state.turn = clamp(state.turn || 0, 0, MAX_TURNS - 1);
+    enforceChpCap(state);
     undoStack = [];
     closeModal();
     render();
@@ -822,6 +1073,11 @@
     const coupColor = state.coupRisk >= 55 ? "var(--crimson)" : state.coupRisk >= 35 ? "var(--amber)" : "var(--green)";
     const violColor = state.violence >= 55 ? "var(--crimson)" : state.violence >= 35 ? "var(--amber)" : "var(--green)";
     const ecoColor = state.economy >= 58 ? "var(--green)" : state.economy >= 42 ? "var(--amber)" : "var(--crimson)";
+    const orgutVal = typeof state.orgut === "number" ? state.orgut : 55;
+    const birlikVal = computeBirlik(state);
+    const partiKriz = getPartiIciKriz(state);
+    const kurultayIdx = D.TIMELINE.findIndex((t) => t.id === "ya_ben_ya_bulent");
+    const kurultayKalan = Math.max(0, kurultayIdx - state.turn);
 
     let tabBody = "";
 
@@ -874,8 +1130,15 @@
           <div class="meter-track"><div class="meter-fill" style="width:${state.dissent}%;background:${state.dissent >= 65 ? "var(--crimson)" : "var(--amber)"}"></div></div>
         </div>
 
+        <div class="meter-wrap">
+          <div class="meter-head"><span>Örgüt Gücü / Parti Birliği</span><span class="mono">${orgutVal} / ${birlikVal}</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width:${orgutVal}%;background:${orgutVal >= 50 ? "var(--green)" : orgutVal >= 30 ? "var(--amber)" : "var(--crimson)"}"></div></div>
+        </div>
+
+        ${partiKriz ? `<div style="margin:8px 0;padding:7px 9px;border-radius:6px;background:rgba(185,28,28,0.1);border:1px solid var(--crimson);color:var(--crimson);font-size:0.76rem;font-weight:600">🚨 ${partiKriz}</div>` : ""}
+
         <div class="stat-section-title">Zafer Hedefleri (1980)</div>
-        ${state.leader === "inonu_ecevit" ? `<div class="goal-check" style="color:var(--amber);font-weight:600">⏳ Mayıs 1972 Kurultayı: İnönü vs Ecevit (${Math.max(0, 18 - state.turn)} dönem)</div>` : ""}
+        ${state.leader === "inonu_ecevit" ? `<div class="goal-check" style="color:var(--amber);font-weight:600">⏳ Mayıs 1972 Kurultayı: İnönü vs Ecevit (${kurultayKalan} dönem)</div>` : ""}
         <div class="goal-check">${state.everInPower ? "✅" : "⬜"} İktidara gel (${state.turnsInPower} dönem)</div>
         <div class="goal-check">${state.presidentResolved ? "✅" : "⬜"} 1980 Cumhurbaşkanı kilidini çöz</div>
         <div class="goal-check">${state.coupRisk < 55 ? "✅" : "⚠️"} Darbe Riskini %55 altında tut (%${state.coupRisk})</div>
@@ -916,6 +1179,11 @@
       const relLabel = (v) =>
         v >= 65 ? "Dostane" : v >= 48 ? "Ilımlı" : v >= 32 ? "Mesafeli" : "Düşmanca";
       tabBody = `
+        <div class="stat-section-title">Teşkilat &amp; Parti Birliği</div>
+        <div class="kv-row"><span class="kv-label">Parti Birliği (Kanat Dengesi)</span><span class="kv-val mono" style="color:${birlikVal >= 55 ? "var(--green)" : birlikVal >= 35 ? "var(--amber)" : "var(--crimson)"}">${birlikVal}/100</span></div>
+        <div class="kv-row"><span class="kv-label">İl &amp; İlçe Örgüt Gücü</span><span class="kv-val mono" style="color:${orgutVal >= 50 ? "var(--green)" : orgutVal >= 25 ? "var(--amber)" : "var(--crimson)"}">${orgutVal}/100</span></div>
+        ${partiKriz ? `<div style="margin:6px 0 8px;padding:7px 9px;border-radius:6px;background:rgba(185,28,28,0.1);border:1px solid var(--crimson);color:var(--crimson);font-size:0.76rem;font-weight:600">🚨 ${partiKriz}</div>` : ""}
+
         <div class="stat-section-title">Parti İçi Hizipler</div>
         ${Object.values(state.factions)
           .map(
@@ -945,6 +1213,58 @@
             </div>`
           )
           .join("")}
+      `;
+    } else if (state.sideTab === "foreign") {
+      const f = state.foreign || { usa: 52, eu: 52, ussr: 34 };
+      const cd = state.diplomacyCooldown || 0;
+      tabBody = `
+        <div class="stat-section-title">Soğuk Savaş Dış Politika Dengesi</div>
+        <div style="font-size:0.76rem;color:var(--ink-muted);margin-bottom:8px">
+          Her bloğun <strong>buff</strong>'ı ve kırmızı çizgiyi aşarsan tetiklenen <strong>parti/ordu krizi</strong> vardır. Hamleler dönem harcamaz (${cd > 0 ? `<strong>${cd} dönem beklemede</strong>` : "<strong>Hamle hazır!</strong>"}).
+        </div>
+        ${D.FOREIGN_POWERS.map((fp) => {
+          const val = f[fp.id];
+          const isDanger = val >= fp.dangerThreshold - 6;
+          const isBuff = val >= fp.buffThreshold;
+          const isLow = val <= (fp.id === "ussr" ? 18 : 25);
+          const barColor = val >= fp.dangerThreshold
+            ? "var(--crimson)"
+            : isDanger
+            ? "var(--amber)"
+            : isBuff
+            ? "var(--green)"
+            : isLow
+            ? "var(--crimson)"
+            : "var(--navy)";
+          const statusBadge = val >= fp.dangerThreshold
+            ? "🚨 KRİZ EŞİĞİ!"
+            : isDanger
+            ? "⚠️ Eşik Yakın"
+            : isBuff
+            ? "✅ Buff Aktif"
+            : isLow
+            ? "⚠️ Soğuk / Baskı"
+            : "Dengeli";
+          return `
+            <div class="fp-card">
+              <div class="meter-head" style="margin-bottom:4px">
+                <span style="font-weight:700">${fp.flag} ${fp.name}</span>
+                <span class="mono" style="font-weight:700;color:${barColor}">${val}/100 • ${statusBadge}</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" style="width:${val}%;background:${barColor}"></div>
+                <div class="meter-threshold" style="left:${fp.dangerThreshold}%" title="Kriz Eşiği (%${fp.dangerThreshold})"></div>
+              </div>
+              <div style="font-size:0.73rem;color:var(--green);margin-top:5px">✓ ${fp.buffText}</div>
+              <div style="font-size:0.73rem;color:var(--crimson);margin-top:2px">⚠ ${fp.dangerText}</div>
+              <div style="font-size:0.72rem;color:var(--ink-muted);margin-top:2px">• ${fp.lowText}</div>
+              <div class="fp-actions">
+                <button class="fp-btn" ${cd > 0 || state.screen !== "play" || state.pendingForeignCrisis ? "disabled" : ""} onclick="window.__game.fp('${fp.id}','closer')">${fp.closerLabel}</button>
+                <button class="fp-btn" ${cd > 0 || state.screen !== "play" || state.pendingForeignCrisis ? "disabled" : ""} onclick="window.__game.fp('${fp.id}','distance')">${fp.distanceLabel}</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
       `;
     } else {
       tabBody = `
@@ -987,6 +1307,7 @@
           <button class="side-tab ${state.sideTab === "status" ? "active" : ""}" onclick="window.__game.sideTab('status')">Durum</button>
           <button class="side-tab ${state.sideTab === "polls" ? "active" : ""}" onclick="window.__game.sideTab('polls')">TBMM</button>
           <button class="side-tab ${state.sideTab === "party" ? "active" : ""}" onclick="window.__game.sideTab('party')">Parti</button>
+          <button class="side-tab ${state.sideTab === "foreign" ? "active" : ""}" onclick="window.__game.sideTab('foreign')">Dış</button>
           <button class="side-tab ${state.sideTab === "advisors" ? "active" : ""}" onclick="window.__game.sideTab('advisors')">Kurmay</button>
         </div>
         ${tabBody}
@@ -1010,17 +1331,58 @@
   }
 
   function renderMainPlay() {
-    const ev = D.getHistoricalEvent(state.turn, state);
     const dateStr = formatTurnDate(state.turn);
     const progressPct = Math.round(((state.turn + 1) / MAX_TURNS) * 100);
 
+    // 0. Triggered Foreign Policy Crisis Event (USA / EU / USSR threshold!)
+    if (state.pendingForeignCrisis) {
+      const fEv = D.getForeignCrisisEvent(state.pendingForeignCrisis, state);
+      if (fEv) {
+        return `
+          <div class="panel fade-in">
+            <div class="date-ribbon">
+              <span class="date-pill">${dateStr}</span>
+              <span class="tag-badge event">${fEv.tag}</span>
+              <span class="mono" style="font-size:0.78rem;color:var(--crimson);font-weight:700">ACİL DIŞ POLİTİKA KRİZİ</span>
+            </div>
+
+            ${renderOutcomeBanner()}
+
+            <h2 class="passage-title">${fEv.title}</h2>
+            <div class="passage-body"><p>${fEv.body}</p></div>
+
+            <div class="choices-heading">Krize Yanıtını Ver:</div>
+            <div class="choice-list">
+              ${fEv.choices
+                .map(
+                  (c, i) => `
+                  <button class="choice-btn" onclick="window.__game.pickForeignCrisis(${i})">
+                    <div class="choice-top">
+                      <span class="choice-title">▸ ${c.title}</span>
+                    </div>
+                    <p class="choice-desc">${c.desc}</p>
+                    <p class="choice-hint">${c.hint}</p>
+                  </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    const slot = D.TIMELINE[state.turn];
+    const ev = slot && slot.type === "event" ? D.getTimelineEvent(slot.id, state) : null;
+
     // 1. Historical Event Passage
-    if (ev && !ev.isElection) {
+    if (ev) {
+      const inGovNow = state.govStatus !== "opposition";
       return `
         <div class="panel fade-in">
           <div class="date-ribbon">
             <span class="date-pill">${dateStr}</span>
             <span class="tag-badge event">${ev.tag}</span>
+            <span class="tag-badge ${inGovNow ? "gov" : "party"}">${inGovNow ? "🏛️ İktidar Konumu" : "🗣️ Ana Muhalefet Konumu"}</span>
             <span class="mono" style="font-size:0.78rem;color:var(--ink-muted)">Dönem ${state.turn + 1} / ${MAX_TURNS} (%${progressPct})</span>
           </div>
 
@@ -1029,7 +1391,7 @@
           <h2 class="passage-title">${ev.title}</h2>
           <div class="passage-body"><p>${ev.body}</p></div>
 
-          <div class="choices-heading">Kararını Ver:</div>
+          <div class="choices-heading">${inGovNow ? "Hükümet Kararını Ver:" : "Muhalefet Tavrını / Tavsiyeni Belirle:"}</div>
           <div class="choice-list">
             ${ev.choices
               .map(
@@ -1152,8 +1514,8 @@
     const thirdLabel = isHist69 ? "GP (Güven Partisi)" : "MSP";
     const otherLabel = isHist69 ? "Diğer (Bğmsz 13, BP 8, MP 6, YTP 6, TİP 2)" : "Diğer";
     const canSingle = !isHist69 && s.chp >= 226;
-    const canGrand = !isHist69 && s.chp + s.ap >= 226 && state.relations.ap >= 42;
-    const canMsp = !isHist69 && s.chp + s.msp >= 218 && s.chp >= 145 && state.relations.msp >= 34;
+    const canGrand = !isHist69 && s.chp + s.ap >= 226 && state.relations.ap >= 72;
+    const canMsp = !isHist69 && s.chp + s.msp >= 214 && s.chp >= 145 && state.relations.msp >= 28;
     const canCenter = !isHist69 && s.chp + s.other >= 218 && s.chp >= 140 && state.relations.center >= 38;
 
     return `
@@ -1208,19 +1570,19 @@
           <button class="choice-btn gov-choice" ${!canGrand ? "disabled" : ""} onclick="window.__game.coalition('grand')">
             <div class="choice-top">
               <span class="choice-title">▸ CHP–AP Büyük Koalisyonu (${s.chp + s.ap} Sandalye)</span>
-              <span class="choice-cost">${canGrand ? "3 Bakanlık Seç" : `AP İlişkisi ≥ 42 (Şu an ${state.relations.ap})`}</span>
+              <span class="choice-cost">${canGrand ? "2 Bakanlık Seç (+14 Gerilim)" : `🔒 Çok Zor: AP İlişkisi ≥ 72 (Şu an ${state.relations.ap})`}</span>
             </div>
-            <p class="choice-desc">Demirel ile Büyük Uzlaşma! Darbe riskini hızla düşürür ve toplumsal barışı güçlendirir.</p>
+            <p class="choice-desc">Demirel ile çok zorlu Büyük Uzlaşma! Darbe riskini düşürür ama sadece 2 bakanlık verir ve parti içinde sert tepki doğurur.</p>
           </button>
 
           ${
-            s.chp + s.msp >= 218
+            s.chp + s.msp >= 214
               ? `<button class="choice-btn gov-choice" ${!canMsp ? "disabled" : ""} onclick="window.__game.coalition('msp')">
                   <div class="choice-top">
-                    <span class="choice-title">▸ CHP–MSP Koalisyonu (${s.chp + s.msp} Sandalye)</span>
-                    <span class="choice-cost">${canMsp ? "3 Bakanlık Seç" : `MSP İlişkisi ≥ 34 (Şu an ${state.relations.msp})`}</span>
+                    <span class="choice-title">▸ CHP–MSP Koalisyonu (${s.chp + s.msp} Sandalye) — Tarihsel 1973–74 Formülü!</span>
+                    <span class="choice-cost">${canMsp ? "3 Bakanlık Seç" : `MSP İlişkisi ≥ 28 (Şu an ${state.relations.msp})`}</span>
                   </div>
-                  <p class="choice-desc">1974 ruhuyla Erbakan'la koalisyon kurup Başbakanlığı al.</p>
+                  <p class="choice-desc">Necmettin Erbakan'ın MSP'siyle tarihi koalisyon kurup Başbakanlığı al! Haşhaş ve Kıbrıs dönemini iktidarda yönet.</p>
                 </button>`
               : ""
           }
@@ -1332,7 +1694,7 @@
     if (undoBtn) undoBtn.disabled = undoStack.length === 0 || state.screen === "start";
 
     if (state.screen === "start") {
-      if (sub) sub.textContent = "Türkiye Siyaseti & Demokrasi Simülasyonu • 1965–1980";
+      if (sub) sub.textContent = "Türkiye Siyaseti & Demokrasi Simülasyonu • 1965–1980 • v2.0";
       root.innerHTML = renderStart();
       return;
     }
@@ -1410,13 +1772,17 @@
       commitTurn(choice.title, res, card.title);
     },
     pickEvent: (idx) => {
-      const ev = D.getHistoricalEvent(state.turn, state);
+      const slot = D.TIMELINE[state.turn];
+      if (!slot || slot.type !== "event") return;
+      const ev = D.getTimelineEvent(slot.id, state);
       if (!ev || !ev.choices || !ev.choices[idx]) return;
       const choice = ev.choices[idx];
       const res = choice.apply(state);
       commitTurn(choice.title, res, ev.tag);
     },
     advisor: (id) => useAdvisor(id),
+    fp: (powerId, dir) => doForeignAction(powerId, dir),
+    pickForeignCrisis: (idx) => resolveForeignCrisis(idx),
     coalition: (type) => chooseCoalitionType(type),
     toggleMin: (mId) => toggleMinistryPick(mId),
     confirmMin: () => confirmCoalitionMinistries(),

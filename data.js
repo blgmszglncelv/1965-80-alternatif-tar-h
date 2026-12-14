@@ -1,12 +1,13 @@
 /* ============================================================================
-   CHP: Alternatif Bir Tarih (1965–1980) — Veri, Kartlar, Danışmanlar ve Olaylar
+   CHP: Alternatif Bir Tarih (1965–1980) — v2.0
+   Tüm 45 Tarihsel CHP Olayı (Olaylar.java) + Dünya Olayları + Dış Politika + Kartlar
    ============================================================================ */
 
 window.CHP_DATA = (function () {
   "use strict";
 
   // --------------------------------------------------------------------------
-  // 1. ZORLUK SEVİYELERİ (SPD tarzı erişilebilirlik)
+  // 1. ZORLUK SEVİYELERİ
   // --------------------------------------------------------------------------
   const DIFFICULTIES = {
     rahat: {
@@ -15,28 +16,28 @@ window.CHP_DATA = (function () {
       desc: "Daha rahat başlangıç kaynağı (+2 Kaynak), daha yumuşak darbe baskısı ve dengeli oy kaybı.",
       startBudgetBonus: 2,
       coupMultiplier: 0.72,
-      inonuBleed: 1.1
+      inonuBleed: 1.0
     },
     standart: {
       id: "standart",
       name: "Standart (Tarihsel & Zorlu)",
-      desc: "Gerçekçi 1965–1980 dengesi: Orta hızda artan darbe riski, sıkı kaynak yönetimi ve tarihsel (+%3–5) oy tavanı.",
+      desc: "Gerçekçi 1965–1980 dengesi: Orta hızda artan darbe riski, 45 tarihsel CHP olayı, dünya krizleri ve tarihsel (+%3–5) oy tavanı.",
       startBudgetBonus: 0,
       coupMultiplier: 1.0,
-      inonuBleed: 1.9
+      inonuBleed: 1.7
     },
     zor: {
       id: "zor",
       name: "Tarihsel Buhran (Çok Zor)",
       desc: "Acımasız 1970'ler buhranı: Çok kısıtlı bütçe, hızlı tırmanan sokak şiddeti ve yüksek darbe baskısı.",
       startBudgetBonus: -1,
-      coupMultiplier: 1.28,
-      inonuBleed: 2.5
+      coupMultiplier: 1.25,
+      inonuBleed: 2.3
     }
   };
 
   // --------------------------------------------------------------------------
-  // 2. DEMOGRAFİK SEÇMEN KİTLELERİ (SPD tarzı sınıfsal oy modeli)
+  // 2. DEMOGRAFİK SEÇMEN KİTLELERİ
   // --------------------------------------------------------------------------
   const DEMOGRAPHICS = [
     { id: "workers", name: "İşçiler & Emekçiler", weight: 20 },
@@ -48,7 +49,7 @@ window.CHP_DATA = (function () {
   ];
 
   // --------------------------------------------------------------------------
-  // 3. BAKANLIKLAR (Hükümet / Koalisyon Pazarlığı)
+  // 3. BAKANLIKLAR
   // --------------------------------------------------------------------------
   const MINISTRIES = {
     interior: {
@@ -67,7 +68,7 @@ window.CHP_DATA = (function () {
       id: "foreign",
       name: "Dışişleri Bakanlığı",
       short: "Dışişleri",
-      desc: "Kıbrıs diplomasisi, ABD ambargosu ve Avrupa/OECD kredi kartını açar."
+      desc: "AET/AB kredileri, SSCB ağır sanayi anlaşmaları ve çok yönlü diplomasi kartını açar."
     },
     labor: {
       id: "labor",
@@ -96,10 +97,10 @@ window.CHP_DATA = (function () {
       ctaClass: "",
       slogan: "“Genel Başkan İnönü'nün devlet ağırlığı, Genel Sekreter Ecevit'in Ortanın Solu enerjisi!”",
       summary:
-        "TARİHSEL SENARYO: 1965–1972 arasında partiyi Genel Başkan İsmet İnönü ve Genel Sekreter Bülent Ecevit birlikte yönetir. 12 Mart 1971 Muhtırası sonrası toplanan Mayıs 1972 Kurultayı'nda büyük hesaplaşma yaşanır: Ya Ecevit (Demokratik Sol), ya İnönü (Geleneksel Ortanın Solu — yüksek oy kaybı), ya da Turhan Feyzioğlu'nun dönüşü (Merkez Sağ)!",
+        "TARİHSEL SENARYO: 1965'ten Mayıs 1972'ye kadar partiyi Genel Başkan İsmet İnönü yönetir; 1966'da Ecevit Genel Sekreter olur. 12 Mart sonrası Mayıs 1972 Kurultayı'nda ('Ya Ben, Ya Bülent!') 1972–1980 arasındaki nihai liderini seçersin!",
       mechanics: [
-        "1965–1972 Dönemi: İnönü'nün güçlü TSK kalkanı (-1 Darbe Riski) + Ecevit'in halkçı örgütlenmesi.",
-        "Mayıs 1972 Kurultayı: 'Ya ben, ya Bülent!' restiyle 1972–1980 arasındaki nihai rotanı seçersin!"
+        "1965–1972 Dönemi: İnönü'nün TSK kalkanı + Ecevit'in örgütlenmesi. 1969 seçimi birebir gerçek sonuç (%27.4 / 143 mvk).",
+        "Mayıs 1972 Kurultayı: Ya Bülent Ecevit (Demokratik Sol), ya İsmet İnönü (Ağır oy kaybı riski), ya da Feyzioğlu'nun dönüşü!"
       ],
       advisors: ["bulent_ecevit", "kemal_satir", "orhan_eyuboglu"],
       init: {
@@ -107,15 +108,16 @@ window.CHP_DATA = (function () {
         inflation: 12,
         economy: 56,
         violence: 20,
-        tskTrust: 72,
+        tskTrust: 64,
         coupRisk: 14,
-        dissent: 24,
-        relations: { ap: 44, msp: 34, center: 48, mhp: 16 },
+        dissent: 22,
+        orgut: 55,
+        relations: { ap: 40, msp: 34, center: 46, mhp: 16 },
         factions: {
-          sol: { name: "Ortanın Solu (Ecevitçiler)", strength: 38, loyalty: 82 },
-          merkez: { name: "İnönücü Devletçi Merkez", strength: 38, loyalty: 86 },
-          sag: { name: "Feyzioğlu / Güven Kanadı", strength: 16, loyalty: 34 },
-          genclik: { name: "Gençlik & Emek Kanadı", strength: 8, loyalty: 74 }
+          sol: { name: "Ecevitçiler (Ortanın Solu)", strength: 36, loyalty: 45 },
+          merkez: { name: "Gelenekçiler (İnönücüler)", strength: 40, loyalty: 70 },
+          sag: { name: "Feyzioğlu / Sağ Kanat", strength: 14, loyalty: 45 },
+          genclik: { name: "Sol Kanat & Gençlik", strength: 10, loyalty: 38 }
         },
         demo: {
           workers:      { chp: 31, ap: 48, msp: 4, mhp: 3, other: 14 },
@@ -136,34 +138,34 @@ window.CHP_DATA = (function () {
       cssClass: "ecevit",
       ctaClass: "",
       slogan: "“Ne ezen, ne ezilen — insanca, hakça bir düzen!”",
-      summary:
-        "1972 Kurultayı'nı kazanan Bülent Ecevit partiyi halkçı Demokratik Sol harekete dönüştürür. İşçi, köylü ve gençlikte büyük oy sıçraması yaşanır; ancak TSK ve sermaye çevresinin şüphesi artar.",
+      summary: "1972 Kurultayı'nı kazanan Bülent Ecevit partiyi halkçı Demokratik Sol harekete dönüştürür.",
       mechanics: [
         "Güçlü Yan: İşçi, Köylü ve Gençlik tabanında güçlü doğal oy yükselişi.",
-        "Risk: TSK ve iş dünyası daha mesafeli; enflasyon/döviz krizine dikkat!"
+        "Risk: TSK ve iş dünyası daha mesafeli; enflasyon ve sokak şiddetine dikkat!"
       ],
       advisors: ["turan_gunes", "deniz_baykal", "orhan_eyuboglu"],
       init: {
-        budget: 4,
+        budget: 3,
         inflation: 12,
-        economy: 58,
+        economy: 56,
         violence: 20,
         tskTrust: 54,
         coupRisk: 16,
         dissent: 24,
-        relations: { ap: 32, msp: 36, center: 35, mhp: 15 },
+        orgut: 65,
+        relations: { ap: 30, msp: 38, center: 35, mhp: 15 },
         factions: {
-          sol: { name: "Demokratik Sol (Ecevitçiler)", strength: 48, loyalty: 86 },
-          merkez: { name: "Geleneksel Ortanın Solu", strength: 28, loyalty: 64 },
-          sag: { name: "Güven / Sağ Kanat", strength: 14, loyalty: 28 },
-          genclik: { name: "Emek & Gençlik Kanadı", strength: 10, loyalty: 82 }
+          sol: { name: "Ecevitçiler (Demokratik Sol)", strength: 50, loyalty: 82 },
+          merkez: { name: "Gelenekçiler", strength: 24, loyalty: 52 },
+          sag: { name: "Merkez / Sağ Kanat", strength: 12, loyalty: 36 },
+          genclik: { name: "Sol Kanat & Gençlik", strength: 14, loyalty: 76 }
         },
         demo: {
-          workers:      { chp: 38, ap: 40, msp: 5, mhp: 3, other: 14 },
-          farmers:      { chp: 27, ap: 56, msp: 7, mhp: 3, other: 7 },
-          middle:       { chp: 42, ap: 41, msp: 5, mhp: 4, other: 8 },
+          workers:      { chp: 36, ap: 42, msp: 5, mhp: 3, other: 14 },
+          farmers:      { chp: 26, ap: 56, msp: 7, mhp: 3, other: 8 },
+          middle:       { chp: 41, ap: 41, msp: 5, mhp: 4, other: 9 },
           business:     { chp: 16, ap: 68, msp: 6, mhp: 4, other: 6 },
-          youth:        { chp: 46, ap: 22, msp: 5, mhp: 7, other: 20 },
+          youth:        { chp: 44, ap: 22, msp: 5, mhp: 7, other: 22 },
           conservative: { chp: 12, ap: 64, msp: 14, mhp: 5, other: 5 }
         }
       }
@@ -177,27 +179,27 @@ window.CHP_DATA = (function () {
       cssClass: "inonu",
       ctaClass: "amber",
       slogan: "“Ortanın solundayız ama devlet geleneğinden ve Cumhuriyet ilkelerinden şaşmayız.”",
-      summary:
-        "1972 Kurultayı'nda Paşa koltuğunu korur, Ecevit ve genç kadrolar partiden tasfiye edilir. TSK üzerindeki eşsiz otorite darbeyi frenler; ancak yenilenme durduğu için her dönem ağır oy kaybı yaşanır!",
+      summary: "1972 Kurultayı'nda Paşa koltuğunu korur, Ecevit tasfiye edilir. TSK güveni çok yüksek ama her dönem ağır oy kaybı yaşanır!",
       mechanics: [
-        "Güçlü Yan: Çok yüksek TSK güveni ve her dönem doğal darbe freni (-2 Darbe Riski).",
-        "Ağır Risk: Her dönem yapısal oy kaybı! Seçmeni tutmak için aktif kampanya ve akıllı koalisyon şart."
+        "Güçlü Yan: Güçlü TSK kalkanı ve devlet tecrübesi.",
+        "Ağır Risk: Her dönem yapısal seçmen erimesi!"
       ],
       advisors: ["kemal_satir", "nihat_erim", "orhan_eyuboglu"],
       init: {
-        budget: 4,
+        budget: 3,
         inflation: 11,
-        economy: 60,
+        economy: 58,
         violence: 18,
-        tskTrust: 82,
-        coupRisk: 10,
-        dissent: 22,
-        relations: { ap: 48, msp: 30, center: 55, mhp: 18 },
+        tskTrust: 80,
+        coupRisk: 12,
+        dissent: 24,
+        orgut: 45,
+        relations: { ap: 46, msp: 30, center: 55, mhp: 18 },
         factions: {
-          sol: { name: "Kalan Sol Kanat", strength: 18, loyalty: 36 },
-          merkez: { name: "Geleneksel Ortanın Solu (İnönücüler)", strength: 54, loyalty: 88 },
+          sol: { name: "Kalan Ecevitçiler", strength: 16, loyalty: 30 },
+          merkez: { name: "Gelenekçiler (İnönücüler)", strength: 56, loyalty: 86 },
           sag: { name: "Devletçi Sağ Kanat", strength: 20, loyalty: 66 },
-          genclik: { name: "Gençlik Kolları", strength: 8, loyalty: 30 }
+          genclik: { name: "Sol Kanat & Gençlik", strength: 8, loyalty: 26 }
         },
         demo: {
           workers:      { chp: 31, ap: 45, msp: 5, mhp: 3, other: 16 },
@@ -219,9 +221,9 @@ window.CHP_DATA = (function () {
       ctaClass: "navy",
       slogan: "“CHP sosyalist değildir; hür teşebbüsçü, milliyetçi ve devletçi merkez sağdır!”",
       summary:
-        "ALTERNATİF SENARYO: 1966 Kurultayı'nda 'Ortanın Solu' reddedilir, Turhan Feyzioğlu yönetimi devralarak CHP'yi Merkez Sağ'a dönüştürür. AP tabanından oy çalar ve ekonomiyi güçlendirir; ancak kopan sol kanat ve sendikalar sokak gerilimini tırmandırır!",
+        "ALTERNATİF SENARYO: 1965–66'da 'Ortanın Solu' reddedilir, Turhan Feyzioğlu yönetimi devralarak CHP'yi Merkez Sağ'a dönüştürür. AP tabanından oy çalar ve ekonomiyi güçlendirir; ancak sol kanat kopar ve sokak şiddeti artar!",
       mechanics: [
-        "Güçlü Yan: Esnaf, Muhafazakâr ve Çiftçilerde AP'den oy koparır; ekonomi & dış kredi çok güçlü.",
+        "Güçlü Yan: Esnaf, Muhafazakâr ve Çiftçilerde AP'den oy koparır; ekonomi & Batı kredisi güçlü.",
         "Risk: Sol gençlik ve DİSK dışarıda radikalleşir (her dönem +2 Sokak Şiddeti baskısı)."
       ],
       advisors: ["ferit_melen", "coskun_kirca", "kemal_satir"],
@@ -233,12 +235,13 @@ window.CHP_DATA = (function () {
         tskTrust: 66,
         coupRisk: 16,
         dissent: 28,
+        orgut: 52,
         relations: { ap: 56, msp: 42, center: 68, mhp: 30 },
         factions: {
-          sol: { name: "Kalan Sol Kanat", strength: 16, loyalty: 28 },
-          merkez: { name: "Devletçi Merkez", strength: 30, loyalty: 68 },
-          sag: { name: "Merkez Sağ / Güven Kanadı", strength: 46, loyalty: 88 },
-          genclik: { name: "Üniversite Gençliği", strength: 8, loyalty: 24 }
+          sol: { name: "Kalan Sol Kanat", strength: 14, loyalty: 24 },
+          merkez: { name: "Gelenekçiler (Devletçi Merkez)", strength: 30, loyalty: 66 },
+          sag: { name: "Feyzioğlucu Merkez Sağ", strength: 48, loyalty: 88 },
+          genclik: { name: "Üniversite Gençliği", strength: 8, loyalty: 22 }
         },
         demo: {
           workers:      { chp: 20, ap: 44, msp: 6, mhp: 4, other: 26 },
@@ -253,7 +256,7 @@ window.CHP_DATA = (function () {
   };
 
   // --------------------------------------------------------------------------
-  // 5. DANIŞMANLAR / KURMAYLAR (SPD tarzı özel yetenekler + bekleme süresi)
+  // 5. DANIŞMANLAR / KURMAYLAR
   // --------------------------------------------------------------------------
   const ADVISORS = {
     bulent_ecevit: {
@@ -262,12 +265,13 @@ window.CHP_DATA = (function () {
       role: "Genel Sekreter — Ortanın Solu Mimarı",
       cooldown: 4,
       abilityName: "Anadolu'da 'Ortanın Solu' Seferberliği",
-      desc: "Köylü, işçi ve gençlik örgütlerini canlandırır: İşçi/Köylü/Gençlikte CHP oyu yükselir, +1 Kaynak.",
-      effect: (s) => ({
+      desc: "Örgütü ve köylü/işçi tabanını canlandırır: +Örgüt, +Oy, +1 Kaynak.",
+      effect: () => ({
         budget: 1,
-        demoShift: { workers: 1.8, farmers: 1.4, youth: 2.2 },
-        dissent: 3,
-        msg: "Genel Sekreter Bülent Ecevit'in Anadolu turu partiye genç bir heyecan ve yeni üyeler kazandırdı!"
+        orgut: 6,
+        demoShift: { workers: 1.6, farmers: 1.3, youth: 2 },
+        dissent: 2,
+        msg: "Genel Sekreter Bülent Ecevit'in Anadolu turu partiye genç bir heyecan ve örgüt gücü kazandırdı!"
       })
     },
     turan_gunes: {
@@ -276,12 +280,13 @@ window.CHP_DATA = (function () {
       role: "Dış Politika & Hukuk Kurmayı",
       cooldown: 4,
       abilityName: "Anayasal Diplomasi & Kredi Teması",
-      desc: "Avrupa başkentleri ve Meclis hukukçularıyla temas kurar: +6 Ekonomi, +5 AP Uzlaşması, -4 Darbe Riski.",
-      effect: (s) => ({
+      desc: "Avrupa başkentleri ve Meclis hukukçularıyla temas: +6 Ekonomi, +5 AB, +4 AP, -4 Darbe Riski.",
+      effect: () => ({
         economy: 6,
-        relations: { ap: 5, center: 5 },
+        foreign: { eu: 5 },
+        relations: { ap: 4, center: 5 },
         coupRisk: -4,
-        msg: "Turan Güneş'in keskin hukuk zekâsı ve Avrupa temasları hem ekonomiye hem Meclis diyaloğuna nefes aldırdı."
+        msg: "Turan Güneş'in hukuk zekâsı ve Avrupa temasları hem ekonomiye hem Meclis diyaloğuna nefes aldırdı."
       })
     },
     deniz_baykal: {
@@ -290,11 +295,12 @@ window.CHP_DATA = (function () {
       role: "Gençlik & Kitle Mobilizasyonu",
       cooldown: 4,
       abilityName: "Halkçı Gençlik & İşçi Seferberliği",
-      desc: "Gençlik ve emekçi tabanını ateşler: İşçi ve Gençlikte CHP oyu yükselir, +1 Kaynak.",
-      effect: (s) => ({
+      desc: "Gençlik ve emekçi tabanını ateşler: İşçi/Gençlikte CHP oyu +, +1 Kaynak, +5 Örgüt.",
+      effect: () => ({
         budget: 1,
-        demoShift: { workers: 2, youth: 2.8, farmers: 1 },
-        dissent: 4,
+        orgut: 5,
+        demoShift: { workers: 1.8, youth: 2.5, farmers: 0.9 },
+        dissent: 3,
         msg: "Deniz Baykal'ın ateşli kürsü konuşmaları kentlerdeki işçi ve gençlik örgütlerini ayağa kaldırdı!"
       })
     },
@@ -304,12 +310,13 @@ window.CHP_DATA = (function () {
       role: "Genel Sekreter & Örgüt Ustası",
       cooldown: 3,
       abilityName: "Teşkilat Disiplini & Hizip Barışı",
-      desc: "İl başkanlıklarını toplar: -10 Parti İçi Gerilim, tüm hiziplerde sadakat artışı ve +1 Kaynak.",
-      effect: (s) => ({
+      desc: "İl başkanlıklarını toplar: +10 Örgüt, -10 İç Gerilim, tüm hiziplerde sadakat +8 ve +1 Kaynak.",
+      effect: () => ({
+        orgut: 10,
         dissent: -10,
         budget: 1,
         factionLoyalty: 8,
-        msg: "Orhan Eyüboğlu'nun sabırlı örgüt diplomasisi hizipler arası kavgayı yatıştırdı, bağışları artırdı."
+        msg: "Orhan Eyüboğlu'nun sabırlı örgüt diplomasisi hizipler arası kavgayı yatıştırdı, teşkilatı güçlendirdi."
       })
     },
     kemal_satir: {
@@ -318,12 +325,12 @@ window.CHP_DATA = (function () {
       role: "Devletçi Merkez & Meclis Köprüsü",
       cooldown: 4,
       abilityName: "Demirel & Merkez Partilerle Diyalog",
-      desc: "Sağ-sol kutuplaşmasını yumuşatır: +9 AP İlişkisi, +8 Merkez İlişkisi, -5 Darbe Riski.",
-      effect: (s) => ({
-        relations: { ap: 9, center: 8 },
-        coupRisk: -5,
-        violence: -4,
-        msg: "Kemal Satır'ın Ankara kulislerindeki ağırlığı AP ile ortak demokrasi zeminini güçlendirdi."
+      desc: "Sağ-sol kutuplaşmasını yumuşatır: +6 AP, +8 Merkez, -4 Darbe Riski.",
+      effect: () => ({
+        relations: { ap: 6, center: 8 },
+        coupRisk: -4,
+        violence: -3,
+        msg: "Kemal Satır'ın Ankara kulislerindeki ağırlığı AP ile ortak demokrasi zeminini bir miktar yumuşattı."
       })
     },
     nihat_erim: {
@@ -332,13 +339,13 @@ window.CHP_DATA = (function () {
       role: "Devlet & TSK İlişkileri",
       cooldown: 4,
       abilityName: "Genelkurmay & Bürokrasi Güvencesi",
-      desc: "Askeri komuta kademesiyle güven tazeler: +9 TSK Güveni, -7 Darbe Riski, -3 Şiddet.",
-      effect: (s) => ({
+      desc: "Komuta kademesiyle güven tazeler: +9 TSK Güveni, -6 Darbe Riski, -3 Şiddet.",
+      effect: () => ({
         tskTrust: 9,
-        coupRisk: -7,
+        coupRisk: -6,
         violence: -3,
         dissent: 4,
-        msg: "Nihat Erim'in MGK ve devlet bürokrasisi nezdindeki girişimleri komuta kademesinin kaygılarını azalttı."
+        msg: "Nihat Erim'in MGK ve bürokrasi nezdindeki girişimleri komuta kademesinin kaygılarını azalttı."
       })
     },
     ferit_melen: {
@@ -348,7 +355,7 @@ window.CHP_DATA = (function () {
       cooldown: 4,
       abilityName: "Bütçe İstikrarı & Ordu Güveni",
       desc: "Mali disiplini ve TSK uyumunu birlikte sağlar: +8 Ekonomi, +6 TSK Güveni, -5 Darbe Riski.",
-      effect: (s) => ({
+      effect: () => ({
         economy: 8,
         inflation: -3,
         tskTrust: 6,
@@ -362,10 +369,11 @@ window.CHP_DATA = (function () {
       role: "Merkez Sağ & Batı Diplomasisi",
       cooldown: 4,
       abilityName: "AP Tabanına Merkez Sağ Hamlesi",
-      desc: "Esnaf, orta sınıf ve muhafazakâr seçmenden AP oyu çeker, +1 Kaynak.",
-      effect: (s) => ({
+      desc: "Esnaf, orta sınıf ve muhafazakâr seçmenden AP oyu çeker, +1 Kaynak, +4 AB.",
+      effect: () => ({
         budget: 1,
-        demoShift: { business: 3.5, middle: 2.5, conservative: 3 },
+        foreign: { eu: 4 },
+        demoShift: { business: 3.2, middle: 2.2, conservative: 2.8 },
         economy: 3,
         msg: "Coşkun Kırca'nın Batı standartlarında hür teşebbüs vizyonu AP seçmenini CHP'ye çekti!"
       })
@@ -373,7 +381,7 @@ window.CHP_DATA = (function () {
   };
 
   // --------------------------------------------------------------------------
-  // 6. PARTİ KARTLARI (SPD "Party Affairs" Destesi)
+  // 6. PARTİ KARTLARI (SPD Destesi)
   // --------------------------------------------------------------------------
   const PARTY_CARDS = [
     {
@@ -387,10 +395,11 @@ window.CHP_DATA = (function () {
           title: "İşçiler ve Kent Yoksullarına Yönel",
           cost: 1,
           desc: "Sendika salonları, fabrikalar ve gecekondu mahallelerinde eşitlikçi düzeni anlat.",
-          hint: "İşçiler ++, Gençlik +, AP'den hafif kayış",
+          hint: "İşçiler ++, Gençlik +, Örgüt +3",
           apply: (s) => ({
             budget: -1,
-            demoShift: { workers: s.leader === "feyzioglu" ? 1.4 : 2.4, youth: 1.4 },
+            orgut: 3,
+            demoShift: { workers: s.leader === "feyzioglu" ? 1.4 : 2.3, youth: 1.4 },
             msg: "Sanayi havzalarında ve işçi mahallelerinde CHP rüzgârı güçlendi."
           })
         },
@@ -398,10 +407,11 @@ window.CHP_DATA = (function () {
           title: "Köylüler ve Anadolu Kasabalarına Çık",
           cost: 1,
           desc: "Taban fiyatları, kooperatifçilik ve toprak reformu vaadiyle kır seçmenini kazan.",
-          hint: "Köylüler ++ (En büyük seçmen grubu!)",
+          hint: "Köylüler ++ (En büyük seçmen grubu!), Örgüt +3",
           apply: (s) => ({
             budget: -1,
-            demoShift: { farmers: s.leader === "inonu" ? 1.4 : 2.3, conservative: 0.7 },
+            orgut: 3,
+            demoShift: { farmers: s.leader === "inonu" ? 1.3 : 2.2, conservative: 0.7 },
             msg: "Trakya'dan Orta Anadolu'ya köy kahvelerinde CHP'ye ilgi belirgin biçimde arttı."
           })
         },
@@ -409,22 +419,23 @@ window.CHP_DATA = (function () {
           title: "Orta Sınıf, Memurlar ve Esnafa Güven Ver",
           cost: 1,
           desc: "Enflasyonla mücadele, huzur ve öngörülebilir devlet yönetimi sözü ver.",
-          hint: "Orta Sınıf ++, Esnaf ++, AP'den doğrudan oy çeker",
+          hint: "Orta Sınıf ++, Esnaf ++, AP'den oy çeker",
           apply: (s) => ({
             budget: -1,
-            demoShift: { middle: 2.1, business: s.leader === "feyzioglu" ? 3.2 : 1.8 },
+            demoShift: { middle: 2, business: s.leader === "feyzioglu" ? 3 : 1.7 },
             relations: { ap: -2 },
             msg: "Şehir merkezlerinde memur ve esnaf kesimi CHP'nin istikrar mesajına kulak verdi."
           })
         },
         {
-          title: "Bütçesiz Gönüllü Sokak Çalışması Yap",
+          title: "Bütçesiz Gönüllü Örgüt & Kapı Kapı Çalışma",
           cost: 0,
           desc: "Kaynak harcamadan gençlik ve kadın kollarıyla mahalle taraması yap.",
-          hint: "Ücretsiz • Hafif genel oy artışı",
-          apply: (s) => ({
+          hint: "Ücretsiz • Hafif genel oy artışı + Örgüt +4",
+          apply: () => ({
+            orgut: 4,
             demoShift: { workers: 0.6, farmers: 0.5, middle: 0.6 },
-            msg: "Gönüllü teşkilatların kapı kapı çalışması tabanı diri tuttu."
+            msg: "Gönüllü teşkilatların kapı kapı çalışması örgütü ve tabanı diri tuttu."
           })
         }
       ]
@@ -441,7 +452,7 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "İl örgütlerinden ve gönüllülerden düzenli bağış topla.",
           hint: "+2 Kaynak, hafif örgüt yorgunluğu",
-          apply: (s) => ({
+          apply: () => ({
             budget: 2,
             dissent: 2,
             msg: "Anadolu'daki il örgütlerinden genel merkeze güçlü bir dayanışma kaynağı aktı (+2 Kaynak)."
@@ -455,7 +466,7 @@ window.CHP_DATA = (function () {
           apply: (s) => ({
             budget: 3,
             dissent: s.leader === "ecevit" ? 6 : 2,
-            demoShift: { workers: -2, business: 2 },
+            demoShift: { workers: -1.5, business: 1.5 },
             msg: "İş çevrelerinden güçlü finansman sağlandı (+3 Kaynak), ancak parti içindeki solcular homurdandı."
           })
         }
@@ -469,37 +480,37 @@ window.CHP_DATA = (function () {
       desc: "Koalisyon kurabilmek ve 1980 Cumhurbaşkanlığı kilidini aşmak için diğer partilerle köprü kur.",
       choices: [
         {
-          title: "Süleyman Demirel ve AP ile Demokrasi Diyaloğu",
+          title: "Süleyman Demirel ve AP ile Zorlu Demokrasi Diyaloğu",
           cost: 1,
-          desc: "“Rejim ve terör konusunda iki büyük parti konuşmalı” diyerek AP ile yakınlaş.",
-          hint: "AP İlişkisi ++, Darbe Riski -, Büyük Koalisyon & 1980 Kilidi için altın değerinde!",
+          desc: "Sert rekabete rağmen rejim ve terör başlıklarında AP ile temas kur (Büyük Koalisyon için AP ≥ 72 gerekir!).",
+          hint: "AP İlişkisi +7, Darbe Riski -3, Parti içi tepki (+5 İç Gerilim)",
           apply: (s) => ({
             budget: -1,
-            relations: { ap: 12 },
-            coupRisk: -4,
-            violence: -3,
-            dissent: s.leader === "ecevit" ? 4 : 1,
-            msg: "CHP ve AP kurmayları rejim güvenliği konusunda sıcak bir diyalog kanalı açtı."
+            relations: { ap: 7 },
+            coupRisk: -3,
+            violence: -2,
+            dissent: s.leader === "ecevit" ? 6 : 3,
+            msg: "CHP ve AP kurmayları soğuk ama zorunlu bir diyalog masasına oturdu; tabanda homurtular yükseldi."
           })
         },
         {
           title: "Necmettin Erbakan ve MSP ile İletişim Kur",
           cost: 0,
-          desc: "Anti-tekelci kalkınma ve 1974 koalisyon ruhu üzerinden MSP ile köprü kur.",
-          hint: "MSP İlişkisi ++, Muhafazakâr tabanda yumuşama",
-          apply: (s) => ({
+          desc: "Anti-tekelci kalkınma, yerli sanayi ve 1973 koalisyon zemini üzerinden MSP ile köprü kur.",
+          hint: "MSP İlişkisi +12 (1973 CHP–MSP koalisyonu için ideal!)",
+          apply: () => ({
             relations: { msp: 12 },
-            demoShift: { conservative: 2 },
+            demoShift: { conservative: 1.1 },
             tskTrust: -2,
-            msg: "Erbakan'ın kurmaylarıyla ekonomik kalkınma başlıklarında yapıcı görüşmeler yapıldı."
+            msg: "Erbakan'ın kurmaylarıyla ağır sanayi ve sosyal adalet başlıklarında sıcak görüşmeler yapıldı."
           })
         },
         {
           title: "Merkez Partiler (CGP / DP) ve Bağımsızlarla Yakınlaş",
           cost: 0,
           desc: "Meclisteki denge partileriyle ılımlı bir uzlaşma hattı ör.",
-          hint: "Merkez İlişkisi ++, TSK Güveni +",
-          apply: (s) => ({
+          hint: "Merkez İlişkisi +12, TSK Güveni +3",
+          apply: () => ({
             relations: { center: 12 },
             tskTrust: 3,
             coupRisk: -2,
@@ -511,17 +522,18 @@ window.CHP_DATA = (function () {
     {
       id: "factions",
       deck: "party",
-      kicker: "Parti Kartı • İç Denge",
-      title: "Parti Meclisi & Hizipler Dengesi",
-      desc: "Parti içi muhalefeti yönet; gerilim %80'i aşarsa hizip kopuşu veya kurultay krizi patlar!",
+      kicker: "Parti Kartı • İç Denge & Örgüt",
+      title: "Parti Meclisi, Hizipler ve İl Örgütleri",
+      desc: "Hizip dengesini ve il örgütlerinin çalışma gücünü koru; birlik çökerse olağanüstü kurultay krizi patlar!",
       choices: [
         {
-          title: "Tüm Kanatlarla Uzlaşma Toplantısı Yap",
+          title: "Tüm Kanatlarla Uzlaşma ve Örgüt Toplantısı Yap",
           cost: 0,
-          desc: "Farklı eğilimlere söz hakkı tanıyarak ortak bildiri çıkar.",
-          hint: "Parti Gerilimi --, Tüm hiziplerin sadakati artar",
-          apply: (s) => ({
+          desc: "Ecevitçi, gelenekçi ve gençlik kanatlarına söz hakkı tanıyarak ortak bildiri çıkar.",
+          hint: "Parti Gerilimi --, Örgüt +8, Tüm hiziplerin sadakati +10",
+          apply: () => ({
             dissent: -12,
+            orgut: 8,
             factionLoyalty: 10,
             msg: "Parti Meclisi'nde hararetli ama yapıcı tartışmalar sonunda birlik bildirisi imzalandı."
           })
@@ -529,16 +541,17 @@ window.CHP_DATA = (function () {
         {
           title: "Liderlik Çizgisini Perçinle (Program Yenileme)",
           cost: 1,
-          desc: "Mevcut liderin ideolojisini parti tüzüğüne işle; tabanı konsolide et.",
-          hint: "Kendi çekirdek tabanında oy +, Parti içi muhalifler gerilir",
+          desc: "Mevcut liderin ideolojisini parti tüzüğüne işle; çekirdek tabanı konsolide et.",
+          hint: "Çekirdek tabanda oy +, Örgüt +5, muhalif hizipler hafif gerilir",
           apply: (s) => ({
             budget: -1,
-            dissent: 5,
+            dissent: 4,
+            orgut: 5,
             demoShift: s.leader === "ecevit"
-              ? { workers: 4, farmers: 3, youth: 4 }
+              ? { workers: 2, farmers: 1.8, youth: 2.2 }
               : s.leader === "feyzioglu"
-              ? { business: 5, middle: 4, conservative: 4 }
-              : { middle: 4, farmers: 2 },
+              ? { business: 2.8, middle: 2, conservative: 2.2 }
+              : { middle: 2, farmers: 1.2 },
             msg: "Yeni parti programı açıklandı; çekirdek seçmen coştu, iç muhalefet temkinli."
           })
         }
@@ -556,11 +569,11 @@ window.CHP_DATA = (function () {
           cost: 1,
           desc: "Sendikalar, barolar ve rektörlerle ortak sivil barış masası kur.",
           hint: "Sokak Şiddeti --, Darbe Riski -, İşçi/Gençlikte güven +",
-          apply: (s) => ({
+          apply: () => ({
             budget: -1,
             violence: -9,
             coupRisk: -4,
-            demoShift: { workers: 2, youth: 3 },
+            demoShift: { workers: 1.2, youth: 1.8 },
             msg: "Sivil toplumun ortak barış çağrısı şehirlerdeki silahlı gerilimi belirgin biçimde düşürdü."
           })
         },
@@ -568,9 +581,10 @@ window.CHP_DATA = (function () {
           title: "Sendikal Haklar ve Grev Özgürlüğünü Destekle",
           cost: 0,
           desc: "İşçi örgütlerinin ekonomik taleplerine Meclis'te tam destek ver.",
-          hint: "İşçi oyu ++, Esnaf/Ekonomi hafif geriler",
-          apply: (s) => ({
-            demoShift: { workers: 5, business: -3 },
+          hint: "İşçi oyu ++, Sol kanat sadakati +, Esnaf/Ekonomi hafif geriler",
+          apply: () => ({
+            demoShift: { workers: 2.5, business: -2 },
+            factionDeltas: { genclik: 6, sag: -4 },
             economy: -2,
             violence: -3,
             msg: "Sendika tabanında CHP'ye destek büyüdü, işveren çevreleri endişelendi."
@@ -589,11 +603,11 @@ window.CHP_DATA = (function () {
           title: "MGK Çerçevesinde Sorumlu Devlet Adamı Diyaloğu",
           cost: 0,
           desc: "Laiklik, ulusal güvenlik ve parlamenter çözüm vurgusuyla TSK ile güven tazele.",
-          hint: "TSK Güveni ++, Darbe Riski --",
+          hint: "TSK Güveni +6, Darbe Riski -4",
           apply: (s) => ({
             tskTrust: 6,
             coupRisk: -4,
-            dissent: s.leader === "ecevit" ? 4 : 1,
+            dissent: s.leader === "ecevit" ? 3 : 1,
             msg: "Komuta kademesi, CHP'nin devlet bütünlüğü konusundaki kararlı mesajından memnuniyet duydu."
           })
         },
@@ -602,8 +616,8 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "“Tek çözüm özgür Meclis'tir” diyerek demokratik kamuoyunu arkana al.",
           hint: "Orta Sınıf & Gençlik +, Darbe Riski -2",
-          apply: (s) => ({
-            demoShift: { middle: 3, youth: 4 },
+          apply: () => ({
+            demoShift: { middle: 1.5, youth: 2 },
             coupRisk: -2,
             tskTrust: -2,
             msg: "Demokratik kamuoyu ve basın CHP'nin parlamenter duruşunu alkışladı."
@@ -614,7 +628,7 @@ window.CHP_DATA = (function () {
   ];
 
   // --------------------------------------------------------------------------
-  // 7. HÜKÜMET KARTLARI (SPD "Government Affairs" — Bakanlık Gerektirir!)
+  // 7. HÜKÜMET KARTLARI (Bakanlık Gerektirir)
   // --------------------------------------------------------------------------
   const GOV_CARDS = [
     {
@@ -630,11 +644,11 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "Pol-Der / Pol-Bir ayrımını kaldır; hem sağ hem sol silahlı militanlara karşı hukuk içinde harekete geç.",
           hint: "Sokak Şiddeti ---, Darbe Riski --, TSK Güveni +",
-          apply: (s) => ({
-            violence: -13,
+          apply: () => ({
+            violence: -12,
             coupRisk: -6,
             tskTrust: 6,
-            demoShift: { middle: 3, farmers: 2 },
+            demoShift: { middle: 1.8, farmers: 1.2 },
             msg: "İçişleri Bakanlığı'nın tarafsız ve kararlı operasyonları sokaklardaki anarşiye ağır darbe vurdu!"
           })
         },
@@ -643,10 +657,10 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "Gerilimli illerde (Maraş, Çorum, Sivas, Fatsa) halkla güvenlik güçlerini buluşturan önleyici ağ kur.",
           hint: "Sokak Şiddeti --, Huzur ve halk desteği +",
-          apply: (s) => ({
-            violence: -9,
+          apply: () => ({
+            violence: -8,
             coupRisk: -4,
-            demoShift: { farmers: 3, conservative: 2 },
+            demoShift: { farmers: 1.8, conservative: 1.2 },
             msg: "Anadolu'daki kritik illerde provokasyonların önü kesildi; vatandaş rahat bir nefes aldı."
           })
         }
@@ -665,11 +679,11 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "Kuyrukları ve karaborsayı bitirmek için üretimi ve döviz girdisini hızlandır.",
           hint: "Ekonomi ++, Enflasyon --, Darbe Riski -",
-          apply: (s) => ({
+          apply: () => ({
             economy: 10,
             inflation: -6,
             coupRisk: -4,
-            demoShift: { business: 3, middle: 2 },
+            demoShift: { business: 2, middle: 1.2 },
             msg: "Mali disiplin ve üretim hamlesi piyasalara mal akışını artırdı; enflasyon frenlendi!"
           })
         },
@@ -678,8 +692,8 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "Dar gelirliyi enflasyona ezdirme; ancak bütçe dengesi biraz zorlanır.",
           hint: "İşçi/Köylü Oyu ++, Enflasyon hafif artar",
-          apply: (s) => ({
-            demoShift: { workers: 5, farmers: 4, middle: 2 },
+          apply: () => ({
+            demoShift: { workers: 2.8, farmers: 2.2, middle: 1.2 },
             economy: -3,
             inflation: 4,
             msg: "Emekçi ve dar gelirlilerin alım gücü arttı, ancak Hazine üzerindeki baskı hissedildi."
@@ -700,8 +714,8 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "Köylüye kooperatif, traktör kredisi ve adil ürün fiyatı götür.",
           hint: "Köylü Oyu +++, Ekonomi +",
-          apply: (s) => ({
-            demoShift: { farmers: 3.5, conservative: 1 },
+          apply: () => ({
+            demoShift: { farmers: 3.2, conservative: 1 },
             economy: 3,
             msg: "Köykent yatırımları ve tarım destekleri Anadolu köylüsünün CHP'ye ilgisini artırdı!"
           })
@@ -711,8 +725,8 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "İşçilere iş güvencesi ve sendikal barış sözleşmesi getir.",
           hint: "İşçi Oyu ++, Sokak Şiddeti -",
-          apply: (s) => ({
-            demoShift: { workers: 6, middle: 2 },
+          apply: () => ({
+            demoShift: { workers: 3, middle: 1.2 },
             violence: -5,
             msg: "Sosyal adalet reformları iş barışını güçlendirdi ve işçi oylarını perçinledi."
           })
@@ -725,30 +739,32 @@ window.CHP_DATA = (function () {
       ministry: "foreign",
       kicker: "Hükümet Kartı • Dışişleri Bakanlığı",
       title: "Dış Kredi, AET ve Bağımsız Diplomasi",
-      desc: "Dışişleri kanalıyla Avrupa ve ABD ile ekonomik-diplomatik açılım yap.",
+      desc: "Dışişleri kanalıyla Avrupa, ABD ve SSCB ile ekonomik-diplomatik açılım yap.",
       choices: [
         {
           title: "Avrupa (AET) ve OECD ile Acil Finansman Anlaşması",
           cost: 0,
           desc: "Döviz kıtlığını aşmak için uzun vadeli Avrupa kredisi ve ticaret anlaşması imzala.",
-          hint: "Ekonomi +++, Enflasyon -, TSK & Batı güveni +",
-          apply: (s) => ({
+          hint: "Ekonomi +++, AB +10, Enflasyon -, TSK & Batı güveni +",
+          apply: () => ({
             economy: 10,
             inflation: -4,
             tskTrust: 3,
             coupRisk: -3,
-            msg: "Avrupa başkentlerinden sağlanan uzun vadeli kredi Türkiye'nin döviz darboğazını çözdü!"
+            foreign: { eu: 10, usa: 3 },
+            msg: "Avrupa başkentlerinden sağlanan uzun vadeli kredi Türkiye'nin döviz darboğazını çözdü! (AB +10)"
           })
         },
         {
-          title: "Bölgesel Barış ve Çok Yönlü Dış Politika",
+          title: "SSCB & Bağlantısız Ülkelerle Ağır Sanayi ve Ticaret Anlaşması",
           cost: 0,
-          desc: "Komşular ve bağlantısız ülkelerle yeni ihracat ve enerji anlaşmaları yap.",
-          hint: "Ekonomi +, Halk prestiji +",
-          apply: (s) => ({
-            economy: 6,
-            demoShift: { middle: 3, youth: 3 },
-            msg: "Çok yönlü diplomasi Türkiye'nin uluslararası itibarını ve ihracat kanallarını genişletti."
+          desc: "Demir-çelik, alüminyum ve enerji yatırımları için Sovyetler Birliği ve bölge ülkeleriyle kredi anlaşması yap.",
+          hint: "Ekonomi ++, SSCB +12, ABD -5 (Dikkat: SSCB ≥ 72 olursa Ordu uyarır!)",
+          apply: () => ({
+            economy: 7,
+            foreign: { ussr: 12, usa: -5 },
+            demoShift: { workers: 1.5, youth: 1.5 },
+            msg: "SSCB ve komşu ülkelerle yapılan ağır sanayi anlaşmaları üretimi güçlendirdi! (SSCB +12, ABD -5)"
           })
         }
       ]
@@ -766,7 +782,7 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "TSK'nın teknik ihtiyaçlarını yerli sanayiyle karşıla; orduyu kışlasında ve mutlu tut.",
           hint: "TSK Güveni +++, Darbe Riski ---",
-          apply: (s) => ({
+          apply: () => ({
             tskTrust: 9,
             coupRisk: -6,
             economy: -3,
@@ -778,9 +794,9 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "Ordu içi cunta söylentilerine karşı yasal komuta zinciriyle yakın eşgüdüm kur.",
           hint: "Darbe Riski --, Sokak Şiddeti -",
-          apply: (s) => ({
+          apply: () => ({
             tskTrust: 7,
-            coupRisk: -7,
+            coupRisk: -6,
             violence: -4,
             msg: "Sivil hükümet ile Genelkurmay arasındaki anayasal uyum darbe söylentilerini boşa çıkardı."
           })
@@ -790,18 +806,18 @@ window.CHP_DATA = (function () {
     {
       id: "gov_coalition",
       deck: "gov",
-      ministry: null, // available whenever in government
+      ministry: null,
       kicker: "Hükümet Kartı • Başbakanlık & Eşgüdüm",
       title: "Hükümet İcraat Raporu & Meclis Yasaları",
-      desc: "İktidar gücünü kullanarak halkla doğrudan iletişim kur veya erken seçim çağır.",
+      desc: "İktidar gücünü kullanarak halkla doğrudan iletişim kur veya acil yasalar geçir.",
       choices: [
         {
           title: "TRT'de Ulusa Sesleniş: İcraat ve Huzur Raporu",
           cost: 0,
           desc: "Hükümetin başarılarını tüm Türkiye'ye anlat, toplumsal morali yükselt.",
           hint: "Tüm kesimlerde hafif oy +, Sokak Şiddeti -",
-          apply: (s) => ({
-            demoShift: { workers: 2, farmers: 2, middle: 3 },
+          apply: () => ({
+            demoShift: { workers: 1.2, farmers: 1.2, middle: 1.8 },
             violence: -4,
             coupRisk: -2,
             msg: "TRT ekranlarından verilen yapıcı ve birleştirici mesaj toplumda güven tazeledi."
@@ -812,8 +828,8 @@ window.CHP_DATA = (function () {
           cost: 0,
           desc: "Meclisteki kilitli yasaları (vergi, asayiş, seçim güvenliği) uzlaşmayla geçir.",
           hint: "AP/MSP/Merkez İlişkisi +, Darbe Riski --",
-          apply: (s) => ({
-            relations: { ap: 5, msp: 4, center: 5 },
+          apply: () => ({
+            relations: { ap: 4, msp: 5, center: 5 },
             coupRisk: -5,
             economy: 3,
             msg: "Meclis'ten hızla geçen reform yasaları parlamenter sistemin işlediğini herkese kanıtladı."
@@ -824,741 +840,767 @@ window.CHP_DATA = (function () {
   ];
 
   // --------------------------------------------------------------------------
-  // 8. ZORUNLU TARİHSEL OLAYLAR & SEÇİMLER (44 Dönemlik Takvimde Belirli Turlarda!)
-  //    Her yıl 3 dönem: 0=İlkbahar, 1=Yaz, 2=Kış  (1966 İlkbahar = turn 0 -> 1980 Yaz = turn 43)
+  // 8. OLAYLAR (Olaylar.java 45 Olayı + Dünya Olayları + 3 Genel Seçim + Strateji Turları)
   // --------------------------------------------------------------------------
-  function getHistoricalEvent(turn, s) {
+  // Olaylar.java Etki(halk, ordu, gerginlik, ecevit, gelenek, sol, orgut) -> Engine delta çevirici
+  function etki(halk, ordu, gerginlik, ecevit, gelenek, sol, orgut, extra) {
+    const out = Object.assign({}, extra || {});
+    if (halk) {
+      const h = Math.round(halk * 0.28 * 10) / 10;
+      out.demoShift = Object.assign(
+        { workers: h, farmers: Math.round(h * 0.85 * 10) / 10, middle: h, youth: Math.round(h * 0.9 * 10) / 10 },
+        out.demoShift || {}
+      );
+    }
+    if (ordu) {
+      out.tskTrust = (out.tskTrust || 0) + ordu;
+      out.coupRisk = (out.coupRisk || 0) + Math.round(-ordu * 0.45);
+    }
+    if (gerginlik) {
+      out.violence = (out.violence || 0) + gerginlik * 2;
+      out.coupRisk = (out.coupRisk || 0) + Math.round(gerginlik * 0.6);
+    }
+    if (ecevit || gelenek || sol) {
+      out.factionDeltas = {
+        sol: ecevit || 0,
+        merkez: gelenek || 0,
+        sag: Math.round((gelenek || 0) * 0.7),
+        genclik: sol || 0
+      };
+    }
+    if (orgut) {
+      out.orgut = (out.orgut || 0) + orgut;
+      out.dissent = (out.dissent || 0) + Math.round(-orgut * 0.5);
+    }
+    return out;
+  }
+
+  // Kronolojik 68 Turluk Tam Takvim (1965 -> 12 Eylül 1980)
+  const TIMELINE = [
+    // 1965
+    { date: "1965 Yaz", type: "event", id: "ortanin_solu" },
+    { date: "1965 Ekim", type: "event", id: "sandikta_yenilgi" },
+    { date: "1965 Kış", type: "event", id: "tip_mecliste" },
+    // 1966
+    { date: "1966 İlkbahar", type: "cards" },
+    { date: "1966 Yaz", type: "event", id: "genel_sekreterlik" },
+    { date: "1966 Sonbahar", type: "event", id: "koy_gezileri" },
+    { date: "1966 Kış", type: "event", id: "vietnam_incirlik" },
+    // 1967
+    { date: "1967 İlkbahar", type: "event", id: "feyzioglu_krizi" },
+    { date: "1967 Yaz", type: "event", id: "alti_gun_kibris" },
+    { date: "1967 Kış", type: "cards" },
+    // 1968
+    { date: "1968 İlkbahar", type: "event", id: "universite_isgalleri" },
+    { date: "1968 Yaz", type: "cards" },
+    { date: "1968 Sonbahar", type: "event", id: "toprak_isgalleri" },
+    // 1969
+    { date: "1969 Şubat", type: "event", id: "kanli_pazar" },
+    { date: "1969 İlkbahar", type: "event", id: "eski_dpliler" },
+    { date: "1969 Yaz", type: "event", id: "secim_kampanyasi_69" },
+    { date: "12 Ekim 1969", type: "election", year: 1969 },
+    // 1970
+    { date: "1970 İlkbahar", type: "cards" },
+    { date: "1970 Haziran", type: "event", id: "onbes_onalti_haziran" },
+    { date: "1970 Sonbahar", type: "event", id: "ap_bolunuyor" },
+    { date: "1970 Kış", type: "cards" },
+    // 1971
+    { date: "12 Mart 1971", type: "event", id: "oniki_mart" },
+    { date: "1971 İlkbahar", type: "event", id: "erim_hukumeti" },
+    { date: "1971 Yaz", type: "event", id: "balyoz_harekati" },
+    { date: "1971 Sonbahar", type: "event", id: "anayasa_degisikligi" },
+    { date: "1971 Kış", type: "event", id: "hashas_yasagi_71" },
+    // 1972
+    { date: "1972 İlkbahar", type: "event", id: "idam_dosyasi" },
+    { date: "Mayıs 1972", type: "event", id: "ya_ben_ya_bulent" },
+    { date: "1972 Yaz", type: "event", id: "satirin_ayrilisi" },
+    { date: "1972 Kış", type: "cards" },
+    // 1973
+    { date: "Mart 1973", type: "event", id: "kosk_secimi_73" },
+    { date: "1973 İlkbahar", type: "cards" },
+    { date: "1973 Yaz", type: "event", id: "ak_gunlere" },
+    { date: "Ekim 1973", type: "event", id: "yom_kippur_opec" },
+    { date: "14 Ekim 1973", type: "election", year: 1973 },
+    { date: "Aralık 1973", type: "event", id: "yerel_secimler_73" },
+    // 1974
+    { date: "1974 Ocak", type: "event", id: "msp_koalisyonu_74" },
+    { date: "1974 İlkbahar", type: "event", id: "genel_af" },
+    { date: "1974 Haziran", type: "event", id: "hashas_74" },
+    { date: "Temmuz 1974", type: "event", id: "kibris_74" },
+    { date: "1974 Sonbahar", type: "event", id: "erken_secim_kumari" },
+    { date: "1974 Kış", type: "cards" },
+    // 1975
+    { date: "1975 İlkbahar", type: "event", id: "milliyetci_cephe" },
+    { date: "1975 Yaz", type: "event", id: "gerede_saldirisi" },
+    { date: "1975 Kış", type: "cards" },
+    // 1976
+    { date: "1976 İlkbahar", type: "cards" },
+    { date: "1976 Yaz", type: "event", id: "demokratik_sol_76" },
+    { date: "1976 Sonbahar", type: "event", id: "sosyalist_enternasyonal" },
+    { date: "1976 Kış", type: "cards" },
+    // 1977
+    { date: "1 Mayıs 1977", type: "event", id: "bir_mayis_77" },
+    { date: "Haziran 1977", type: "event", id: "umudumuz_ecevit" },
+    { date: "5 Haziran 1977", type: "election", year: 1977 },
+    { date: "1977 Kış", type: "event", id: "gunes_motel" },
+    // 1978
+    { date: "16 Mart 1978", type: "event", id: "onalti_mart_78" },
+    { date: "1978 Yaz", type: "event", id: "silah_ambargosu_78" },
+    { date: "1978 Sonbahar", type: "cards" },
+    { date: "Aralık 1978", type: "event", id: "maras_78" },
+    // 1979
+    { date: "Şubat 1979", type: "event", id: "iran_devrimi_79" },
+    { date: "1979 İlkbahar", type: "event", id: "kuyruklar_79" },
+    { date: "1979 Yaz", type: "event", id: "parti_ici_muhalefet_79" },
+    { date: "Ekim 1979", type: "event", id: "ara_secim_yenilgisi_79" },
+    { date: "Aralık 1979", type: "event", id: "afganistan_79" },
+    // 1980
+    { date: "Ocak 1980", type: "event", id: "yirmidort_ocak_80" },
+    { date: "1980 İlkbahar", type: "cards" },
+    { date: "1980 Yaz Başı", type: "event", id: "kosk_tikanmasi_80" },
+    { date: "1980 Yaz", type: "event", id: "corum_ve_fatsa_80" },
+    { date: "12 Eylül 1980", type: "event", id: "oniki_eylul_80" }
+  ];
+
+  function getTimelineEvent(id, s) {
     const L = s.leader;
     const inGov = s.govStatus !== "opposition";
 
-    const map = {
-      // Turn 0: 1966 İlkbahar — İlk Kurultay Sonrası Kopuş
-      0: {
-        tag: "18. KURULTAY SONRASI • 1966–67",
-        title: L === "inonu_ecevit"
-          ? "İnönü'nün Desteğiyle Ecevit Genel Sekreter! Feyzioğlu ve 47'ler Kopuyor!"
-          : "Merkez Sağ Depremi: Ecevit ve Sol Kanat İsyan Etti!",
-        body: L === "inonu_ecevit"
-          ? "18. Kurultay'da İsmet İnönü 'Ortanın Solu' çizgisinin arkasında durdu ve Bülent Ecevit Genel Sekreter seçildi! Bunun üzerine Turhan Feyzioğlu ve 47 milletvekili 'CHP sosyalizme kayıyor' diyerek ayrılıp Güven Partisi'ni kurma kararı aldı."
-          : "CHP'nin Merkez Sağ'a dönüşü sanayiciler ve taşra muhafazakârları tarafından coşkuyla karşılandı; ama Bülent Ecevit ve 35 sol vekil 'Altı Ok elden gitti' diyerek istifaya hazırlanıyor.",
+    const events = {
+      // --- 1965 ---
+      ortanin_solu: {
+        tag: "1965 • İDEOLOJİK TARİF",
+        title: "Ortanın Solu",
+        body: L === "feyzioglu"
+          ? "1965 seçimleri öncesi parti çizgisi tartışılıyor. Feyzioğlu kanadı 'Ortanın Solu' sloganına kesin karşı; peki kamuoyuna ne ilan edeceksin?"
+          : "İsmet İnönü 1965 seçimleri öncesi partinin siyasal yerini tarif edecek. 'Ortanın Solu' çıkışı partiyi sarsmaya aday.",
         choices: [
-          {
-            title: "Taviz Yok — Yeni Çizgimizle Kararlılıkla Yürü!",
-            desc: "Muhaliflerin ayrılmasını göze al; ideolojik netliği ve parti disiplinini kur.",
-            hint: "Çekirdek oylar güçlenir, parti içi gerilim azalır; kopuş nedeniyle hafif sarsıntı.",
-            apply: () => L === "inonu_ecevit"
-              ? { demoShift: { workers: 1.5, youth: 2, farmers: -1.5, middle: -2, conservative: -2 }, dissent: -6, relations: { center: -5 }, msg: "Feyzioğlu ve 47'ler Güven Partisi'ni kurup ayrıldı; merkez ve taşradan oy kopsa da 'Ortanın Solu' netleşti!" }
-              : { demoShift: { business: 4, farmers: 2, workers: -4 }, dissent: -6, violence: 5, msg: "Sol kanat ayrılıp yeni bir parti kurdu; CHP artık güçlü bir Merkez Sağ odak!" }
-          },
-          {
-            title: "Parti İçi Barış ve Geniş Çatı Çağrısı Yap",
-            desc: "İki kanada da Parti Meclisi'nde temsiliyet önererek kopuşu en aza indir.",
-            hint: "Parti Gerilimi --, Merkez İlişkisi +, Sokak Barışı korunur.",
-            apply: () => ({
-              dissent: -10,
-              factionLoyalty: 8,
-              relations: { center: 8 },
-              violence: -3,
-              msg: "Ilımlı çağrı kopuşu büyük ölçüde frenledi; CHP örgütü tek parça kalmayı başardı."
-            })
-          }
+          { title: "Ortanın solundayız", desc: "CHP'nin sosyal adaletçi, halkçı 'Ortanın Solu' çizgisinde olduğunu resmen ilan et.", hint: "Ecevitçiler +10, Sol +10 | Gelenekçiler -5, Ordu -3, kısa vadede halk temkinli", apply: () => etki(-5, -3, 3, 10, -5, 10, 0, { msg: "İnönü tarihi cümleyi kurdu: 'CHP bünyesi itibarıyla ortanın solundadır!'" }) },
+          { title: "Merkezde kal", desc: "Klasik devletçi-merkezci Altı Ok söylemini koru, yeni ideolojik etiketlerden kaçın.", hint: "Gelenekçiler +8, Ordu +3 | Ecevitçiler -8, Sol -8", apply: () => etki(0, 3, 0, -8, 8, -8, 0, { msg: "Parti geleneksel merkez çizgisinde kaldı; yenilikçi kanat hayal kırıklığına uğradı." }) }
+        ]
+      },
+      sandikta_yenilgi: {
+        tag: "EKİM 1965 • SANDIKTA YENİLGİ",
+        title: "Sandıkta Yenilgi",
+        body: "10 Ekim 1965 seçimlerinde Süleyman Demirel'in Adalet Partisi %52.9 ile tek başına iktidar oldu, CHP %28.7'ye düştü. Parti içinde yenilginin suçlusu aranıyor!",
+        choices: [
+          { title: "Çizgide ısrar et", desc: "Yenilgi 'Ortanın Solu' yüzünden değil, halka yeterince anlatılamadığı için oldu de.", hint: "Halk +3, Ecevitçiler +8, Sol +5 | Gelenekçiler -8, Örgüt -3", apply: () => etki(3, 0, 0, 8, -8, 5, -3, { msg: "Yenilgiye rağmen halkçı çizgide ısrar edildi; parti içi fay hatları belirginleşti." }) },
+          { title: "Söylemi yumuşat", desc: "Muhafazakâr seçmeni ürkütmemek için daha ılımlı bir dile geç.", hint: "Gelenekçiler +8, Ordu +2 | Ecevitçiler -8, Sol -6", apply: () => etki(-3, 2, 0, -8, 8, -6, 0, { msg: "Yumuşak söylem gelenekçileri rahatlattı ama yenilikçi kadrolar tepki gösterdi." }) }
+        ]
+      },
+      tip_mecliste: {
+        tag: "1965 • MECLİS DENGESİ",
+        title: "TİP Meclis’te",
+        body: "Türkiye İşçi Partisi (TİP) 15 milletvekiliyle TBMM'ye girdi. Artık solda sosyalist ve gençlik arasında hızla büyüyen bir rakip var.",
+        choices: [
+          { title: "Araya sınır çiz", desc: "CHP'nin Marksist-sosyalist değil, demokratik ve anayasal bir parti olduğunu net biçimde vurgula.", hint: "Ordu +3, Gelenekçiler +5 | Sol kanat -5", apply: () => etki(0, 3, 0, 0, 5, -5, 0, { msg: "TİP ile ideolojik sınır çizildi; ordu ve merkez çevreler rahatladı." }) },
+          { title: "Ortak muhalefet yap", desc: "AP iktidarına karşı emek ve özgürlük başlıklarında TİP ile Meclis'te dirsek teması kur.", hint: "Sol +10, Ecevitçiler +3 | Ordu -6, Gelenekçiler -8, SSCB +4", apply: () => etki(-4, -6, 3, 3, -8, 10, 0, { foreign: { ussr: 4 }, msg: "Solda ortak muhalefet gençliği heyecanlandırdı ama gelenekçiler ve ordu alarma geçti." }) }
         ]
       },
 
-      // Turn 4: 1967 Yaz — Kıbrıs Geçitkale Krizi
-      4: {
-        tag: "DIŞ POLİTİKA KRİZİ • 1967",
-        title: "Kıbrıs'ta Geçitkale Saldırısı ve ABD Baskısı",
-        body: "Atina'daki Albaylar Cuntası destekli milisler Kıbrıs'ta Türk köylerine saldırdı. Türkiye savaşın eşiğinde, Washington ise müdahaleyi durdurmak için arabulucu gönderdi.",
+      // --- 1966 ---
+      genel_sekreterlik: {
+        tag: "1966 • 18. KURULTAY",
+        title: "Genel Sekreterlik",
+        body: "18. Olağan Kurultay toplandı! Bülent Ecevit, İsmet İnönü'nün desteğiyle Genel Sekreterliğe aday. Sağ kanat ise bunu durdurmak istiyor.",
         choices: [
-          {
-            title: "Milli Dava: Bağımsız Dış Politika ve TSK'ya Tam Destek",
-            desc: "“Kıbrıs'ta Türk halkı sahipsiz değildir” diyerek ulusal birlik duruşu sergile.",
-            hint: "TSK Güveni ++, Köylü & Orta Sınıf Oyu +, Ekonomi hafif baskı altında",
-            apply: () => ({
-              tskTrust: 8,
-              coupRisk: -4,
-              demoShift: { farmers: 3, middle: 3, conservative: 2 },
-              economy: -3,
-              msg: "CHP'nin milli ve kararlı duruşu hem kamuoyunda hem Genelkurmay'da büyük takdir topladı."
-            })
-          },
-          {
-            title: "NATO Zemininde Diplomatik Çözümü Savun",
-            desc: "Savaşa girmeden Yunan birliklerinin adadan çekilmesini sağlayan diplomasiyi destekle.",
-            hint: "Ekonomi ++, AP İlişkisi +",
-            apply: () => ({
-              economy: 6,
-              relations: { ap: 6, center: 4 },
-              tskTrust: 2,
-              msg: "Gerçekçi diplomatik hat dış finans çevrelerinde ve Ankara kulislerinde olumlu karşılandı."
-            })
-          }
+          { title: "Ecevit’i seç", desc: "Genç ve dinamik Bülent Ecevit'i Genel Sekreter yaparak teşkilatı yenile.", hint: "Ecevitçiler +12, Örgüt +8, Sol +5, Halk +3 | Gelenekçiler -6", apply: () => etki(3, 0, 0, 12, -6, 5, 8, { msg: "Bülent Ecevit Genel Sekreter seçildi! Teşkilatta yeni bir enerji yükseliyor." }) },
+          { title: "Uzlaşma adayı bul", desc: "Parti içi sertleşmeyi önlemek için iki kanadın da kabul edeceği ılımlı bir isim çıkar.", hint: "Gelenekçiler +6 | Ecevitçiler -10, Örgüt -3", apply: () => etki(0, 0, 0, -10, 6, -3, -3, { msg: "Uzlaşma adayı kurultayı sakinleştirdi ama yenilenme rüzgârı yavaşladı." }) }
+        ]
+      },
+      koy_gezileri: {
+        tag: "1966 • ANADOLU AÇILIMI",
+        title: "Köy Gezileri",
+        body: "Genel Sekreterlik, CHP'nin devlet dairesi görüntüsünü yıkıp köy köy Anadolu'ya açılmak istiyor.",
+        choices: [
+          { title: "Örgütü seferber et", desc: "Tüm il ve ilçe örgütlerini köy kahvelerine, tarlalara ve kasabalara sür!", hint: "Halk +5, Örgüt +10, Ecevitçiler +8, Sol +3", apply: () => etki(5, 0, 0, 8, -3, 3, 10, { msg: "Anadolu'da köy köy dolaşan CHP örgütleri köylülerle yeniden bağ kurdu!" }) },
+          { title: "Ankara merkezli siyaset", desc: "Meclis kürsüsüne ve geleneksel devlet adamlığı ciddiyetine odaklan.", hint: "Gelenekçiler +5 | Örgüt -6, Halk -3", apply: () => etki(-3, 0, 0, -5, 5, 0, -6, { msg: "Ankara merkezli siyaset taşra örgütlerini rehavete sürükledi." }) }
+        ]
+      },
+      vietnam_incirlik: {
+        tag: "🌍 DÜNYA OLAYI • VİETNAM SAVAŞI & NATO",
+        title: "Vietnam Savaşı ve İncirlik Üssü Tartışması",
+        body: "ABD Vietnam'a yüz binlerce asker yığarken Türkiye'deki Amerikan üsleri (İncirlik, Sinop) ve ikili anlaşmalar Meclis gündeminde.",
+        choices: [
+          { title: inGov ? "İkili Anlaşmaları Gözden Geçir, Üslerde Türk Denetimini Artır" : "Hükümete İkili Anlaşmaların Gözden Geçirilmesini Tavsiye Et", desc: "NATO'da kalarak ulusal egemenliği ve üslerde Türk komutasını savun.", hint: "ABD -6, AB +4, SSCB +4, TSK +4, Gençlik +", apply: () => ({ demoShift: { middle: 1.4, youth: 1.8 }, tskTrust: 4, foreign: { usa: -6, eu: 4, ussr: 4 }, msg: "Dengeli ulusal egemenlik çıkışı geniş kesimlerden destek gördü." }) },
+          { title: inGov ? "ABD ve NATO ile Tam Stratejik Uyum İzle" : "Hükümete ABD ve NATO ile Tam Stratejik Uyum Tavsiye Et", desc: "Soğuk Savaş koşullarında Batı kredileri ve savunma işbirliğinin öncelenmesini savun.", hint: "ABD +12, SSCB -6, Ekonomi +4, TSK +4 | Gençlik -", apply: () => ({ economy: inGov ? 6 : 4, tskTrust: 4, foreign: { usa: 12, ussr: -6 }, demoShift: { youth: -2.5, workers: -1, business: 1.5 }, msg: "Washington ve iş dünyası memnun oldu ama gençlikte tepki doğdu." }) }
         ]
       },
 
-      // Turn 7: 1968 Yaz — 68 Kuşağı ve 6. Filo
-      7: {
-        tag: "68 KUŞAĞI • ÜNİVERSİTELER",
-        title: "Üniversite Boykotları ve Dolmabahçe'de 6. Filo Protestoları",
-        body: "İstanbul ve Ankara üniversitelerinde öğrenciler özerk üniversite ve bağımsızlık sloganlarıyla boykotta. Polis müdahaleleri sertleşirken sağ-sol kamplaşması filizleniyor.",
+      // --- 1967 ---
+      feyzioglu_krizi: {
+        tag: "1967 • 4. OLAĞANÜSTÜ KURULTAY & 47'LER",
+        title: "Feyzioğlu Krizi",
+        body: "Turhan Feyzioğlu ve 47 milletvekili 'Ortanın Solu sosyalizme kayıyor' diyerek kazan kaldırdı! Güven Partisi'ni kurmak üzereler.",
         choices: [
-          {
-            title: "Barışçıl Gençlik Taleplerini Destekle, Şiddeti Reddet",
-            desc: "Üniversite reformunu Meclis'e taşı; öğrencilerin demokratik haklarını koru.",
-            hint: "Gençlik ++, Sokak Şiddeti -, TSK hafif temkinli",
-            apply: () => ({
-              demoShift: { youth: 7, workers: 2 },
-              violence: -4,
-              tskTrust: -3,
-              msg: "CHP'nin demokratik üniversite desteği gençleri şiddetten uzak tutup Meclis'e yöneltti."
-            })
-          },
-          {
-            title: "Devlet Otoritesi ve Kampüs Disiplini Çağrısı Yap",
-            desc: "İşgallere karşı sert güvenlik tedbirlerini destekle.",
-            hint: "TSK Güveni +, Muhafazakâr/Esnaf +, ancak Gençlik kopar & Şiddet artar",
-            apply: () => ({
-              tskTrust: 6,
-              demoShift: { business: 4, conservative: 3, youth: -6 },
-              violence: 6,
-              msg: "Sert asayiş çağrısı muhafazakârları rahatlattı ama üniversite gençliği CHP'den uzaklaştı."
-            })
-          },
-          {
-            title: "AP ile Ortak Meclis Eğitim Komisyonu Öner",
-            desc: "Üniversite krizini partiler üstü reform yasasıyla çözmeye çağır.",
-            hint: "AP İlişkisi ++, Sokak Şiddeti --, Darbe Riski -",
-            apply: () => ({
-              relations: { ap: 8 },
-              violence: -6,
-              coupRisk: -4,
-              demoShift: { middle: 3 },
-              msg: "Partiler üstü reform çağrısı kampüslerdeki gerginliği ciddi biçimde yumuşattı."
-            })
-          }
+          { title: "Ecevit’i destekle", desc: "Ortanın Solu çizgisinden dönme; Feyzioğlu ve muhaliflerin kopmasını göze al.", hint: "Ecevitçiler +12, Sol +8, Halk +3 | Gelenekçiler -12, Örgüt -5, Ordu -3", apply: () => etki(3, -3, 0, 12, -12, 8, -5, { relations: { center: -6 }, msg: "Feyzioğlu ve 47'ler ayrılıp Güven Partisi'ni kurdu; CHP'nin Ortanın Solu kimliği kesinleşti." }) },
+          { title: "Uzlaşma ara", desc: "Kopuşu engellemek için sağ kanada Parti Meclisi'nde temsiliyet ve yumuşama teklif et.", hint: "Gelenekçiler +8, Ordu +2 | Halk -5, Ecevitçiler -6, Sol -6", apply: () => etki(-5, 2, 0, -6, 8, -6, 0, { relations: { center: 8 }, msg: "Uzlaşma arayışı kopuşu yavaşlattı ama sol ve yenilikçi kanatta sert tepki doğurdu." }) }
+        ]
+      },
+      alti_gun_kibris: {
+        tag: "🌍 DÜNYA & KIBRIS • 1967",
+        title: "Altı Gün Savaşı ve Kıbrıs Geçitkale Krizi",
+        body: "Haziran 1967'de İsrail–Arap Altı Gün Savaşı Orta Doğu'yu sarstı; ardından Atina Cuntası destekli Grivas milisleri Kıbrıs'ta Geçitkale'ye saldırdı!",
+        choices: [
+          { title: inGov ? "Kıbrıs'ta Kararlılık, Orta Doğu'da Tarafsızlık İlan Et" : "Hükümete Kıbrıs'ta Kararlılık, Orta Doğu'da Tarafsızlık Tavsiye Et", desc: "Kıbrıs Türklerinin yanında dur; Arap-İsrail savaşında İncirlik'in kullanılmasına karşı çık.", hint: "TSK +7, Darbe -3, ABD -5, SSCB +3", apply: () => ({ tskTrust: 7, coupRisk: -3, foreign: { usa: -5, ussr: 3 }, demoShift: { farmers: 1.2, middle: 1.2 }, economy: -2, msg: "Hem Kıbrıs'ta milli hem Orta Doğu'da bağımsız duruş kamuoyunda takdir topladı." }) },
+          { title: inGov ? "NATO ve ABD Arabuluculuğuyla Krizi Çöz" : "Hükümete NATO ve ABD Arabuluculuğunu Tavsiye Et", desc: "Savaşa girmeden Yunan askerlerinin adadan çekilmesini sağlayan diplomasiyi destekle.", hint: "ABD +6, Ekonomi +4, AP +4", apply: () => ({ economy: inGov ? 6 : 4, foreign: { usa: 6 }, relations: { ap: 4 }, tskTrust: 2, msg: "Diplomatik çözümle Yunan birlikleri adadan çekildi, ekonomi korundu." }) }
         ]
       },
 
-      // Turn 9: 1969 İlkbahar — Kanlı Pazar
-      9: {
-        tag: "16 ŞUBAT 1969 • KANLI PAZAR",
-        title: "Taksim'de Kanlı Pazar: Sokaklar İlk Kez Kana Bulandı",
-        body: "6. Filo'yu protesto eden yürüyüşe karşı saldırı düzenlendi; 2 yurttaş hayatını kaybetti. Seçim yılına girerken ülke derin bir kutuplaşmaya sürükleniyor.",
+      // --- 1968 ---
+      universite_isgalleri: {
+        tag: "🌍 1968 • PARİS MAYIS 68, PRAG BAHARI & ÜNİVERSİTELER",
+        title: "Üniversite İşgalleri",
+        body: "Paris'te Mayıs 68 ve Çekoslovakya'da Prag Baharı dünyayı sarsarken Türkiye'de gençlik demokratik üniversite reformu için işgallere başladı.",
         choices: [
-          {
-            title: "Tüm Liderlere 'Şiddete Karşı Demokrasi Paktı' Çağrısı",
-            desc: "Demirel'e açık mektup yaz: “Seçime kan değil, sandık iradesi damga vursun.”",
-            hint: "AP İlişkisi ++, Sokak Şiddeti --, Darbe Riski --",
-            apply: () => ({
-              relations: { ap: 9 },
-              violence: -7,
-              coupRisk: -5,
-              demoShift: { middle: 3 },
-              msg: "Sağduyulu çağrı hem sivil basından hem kararsız seçmenlerden büyük destek gördü."
-            })
-          },
-          {
-            title: "Hükümete Sert Gensoru & Hukuk Mücadelesi Başlat",
-            desc: "İçişleri Bakanlığı'ndan hesap sor; seçim öncesi muhalefetin dozunu yükselt.",
-            hint: "İşçi/Gençlik/Orta Sınıf ++, AP İlişkisi -",
-            apply: () => ({
-              demoShift: { workers: 4, youth: 4, middle: 3 },
-              relations: { ap: -7 },
-              violence: 2,
-              msg: "CHP'nin hukuk devleti çıkışları muhalif seçmeni sandık öncesi kenetledi."
-            })
-          }
+          { title: "Talepleri sahiplen, şiddeti reddet", desc: "Prag işgalini kına, Türkiye'de öğrencilerin reform taleplerini Meclis'e taşı ama şiddete karşı dur.", hint: "Sol +10, Halk +5, Gerginlik -3, Örgüt +3 | Ordu -3, Gelenekçiler -3", apply: () => etki(5, -3, -3, 3, -3, 10, 3, { foreign: { eu: 4, ussr: -4 }, msg: "Gençliğin barışçıl reform talepleri sahiplenildi; kampüslerde diyalog zemini güçlendi." }) },
+          { title: "Mesafe koy", desc: "Üniversite işgallerine karşı sert mesafe koy ve kampüs disiplini iste.", hint: "Ordu +3, Gelenekçiler +5 | Sol -10, Gerginlik +5, Halk -3", apply: () => etki(-3, 3, 5, -3, 5, -10, 0, { msg: "Sert mesafe muhafazakârları rahatlattı ama üniversite gençliği CHP'den koptu!" }) }
+        ]
+      },
+      toprak_isgalleri: {
+        tag: "1968 • KIRSAL HAREKETLENME",
+        title: "Toprak İşgalleri",
+        body: "Ege ve Çukurova'da topraksız köylüler hazine arazilerine ve büyük ağa topraklarına girmeye başladı! 'Toprak işleyenin, su kullananın' sloganı gündemde.",
+        choices: [
+          { title: "Toprak işleyenin", desc: "Köylünün haklı toprak reformu talebini güçlü biçimde sahiplen!", hint: "Halk +6, Ecevitçiler +8, Sol +10, Örgüt +3 | Ordu -6, Gelenekçiler -8, Gerginlik +4", apply: () => etki(6, -6, 4, 8, -8, 10, 3, { msg: "'Toprak işleyenin, su kullananın!' çıkışı Anadolu köylüsünde fırtına gibi yankılandı; büyük toprak sahipleri ve gelenekçiler öfkeli." }) },
+          { title: "Yalnız yasal reform de", desc: "Fiili işgallere karşı çık, sadece anayasal sınırlar içinde kademeli tarım reformu savun.", hint: "Gelenekçiler +5, Ordu +2 | Sol -5, Ecevitçiler -3", apply: () => etki(0, 2, 0, -3, 5, -5, 0, { msg: "Yasal sınırlar vurgusu devlet çevrelerini rahatlattı ama kırsal heyecan soğudu." }) }
         ]
       },
 
-      // Turn 11: 1969 Kış (Ekim) — 1969 GENEL SEÇİMLERİ!
-      11: {
-        isElection: true,
-        electionYear: 1969,
-        tag: "1969 GENEL SEÇİMLERİ",
-        title: "Sandık Günü: 1969 Genel Seçimleri!",
-        body: "Dört yıllık siyasi mücadelenin ardından millet kararını veriyor. 450 sandalyelik TBMM yeniden şekillenecek."
-      },
-
-      // Turn 13: 1970 Yaz — 15-16 Haziran & Devalüasyon
-      13: {
-        tag: "HAZİRAN 1970 • EMEK VE DÖVİZ ŞOKU",
-        title: "15-16 Haziran İşçi Direnişi ve %66 Devalüasyon!",
-        body: inGov
-          ? "İktidardaki hükümet ağır bir sınavda: Sendika yasası tartışmaları yüzünden İstanbul-Kocaeli hattında yüz binlerce işçi sokakta, aynı zamanda döviz krizi için IMF devalüasyon istiyor!"
-          : "Sendika yasasına karşı yüz binlerce işçi yürüdü, ardından dolar 9 liradan 15 liraya çıktı. Hayat pahalılığı çalışanları eziyor.",
+      // --- 1969 ---
+      kanli_pazar: {
+        tag: "16 ŞUBAT 1969 • TAKSİM",
+        title: "Kanlı Pazar",
+        body: "6. Filo protestosunda kalabalık gruplar yürüyüşçülere saldırdı; 2 yurttaş öldü, yüzlerce yaralı var. Sokaklar ilk kez kana bulandı.",
         choices: [
-          {
-            title: "Üçlü Sosyal Pakt: İşçi–İşveren–Devlet Masası",
-            desc: "Sendikal özgürlüğü koru, ücretlere enflasyon dengesi getir ve sanayi üretimini sürdür.",
-            hint: "Sokak Şiddeti --, Ekonomi +, İşçi Oyu +",
-            apply: () => ({
-              violence: -8,
-              economy: 5,
-              demoShift: { workers: 4, middle: 2 },
-              coupRisk: -3,
-              msg: "Üçlü diyalog grev dalgasını barışçıl bir anlaşmayla sonlandırdı."
-            })
-          },
-          {
-            title: "Sendikalara Tam Destek ve Ücretlileri Koruma Paketi",
-            desc: "İşçilerin yanında kesin saf tut; devalüasyonun yükünü sermayeye aktar.",
-            hint: "İşçi Oyu +++, Ekonomi -, Enflasyon +",
-            apply: () => ({
-              demoShift: { workers: 7, youth: 4, business: -4 },
-              economy: -5,
-              inflation: 5,
-              msg: "İşçi sınıfı CHP'ye akın etti; ancak piyasalarda enflasyon baskısı yükseldi."
-            })
-          },
-          {
-            title: "IMF İstikrar & İhracat Reçetesini Uygula",
-            desc: "Döviz krizini hızla çözmek için sıkı mali disiplini savun.",
-            hint: "Ekonomi +++, Enflasyon --, İşçi Oyu -",
-            apply: () => ({
-              economy: 11,
-              inflation: -6,
-              demoShift: { workers: -4, business: 5 },
-              tskTrust: 3,
-              msg: "Sıkı ekonomi programı döviz kasasını doldurdu ama dar gelirli seçmen zorlandı."
-            })
-          }
+          { title: "Hükümeti sert eleştir", desc: "Güvenliği sağlamayan AP iktidarına ve İçişleri Bakanı'na Meclis'te sert yüklen.", hint: "Sol +6, Halk +3, Ecevitçiler +3 | Ordu -2, Gerginlik +2", apply: () => etki(3, -2, 2, 3, 0, 6, 0, { relations: { ap: -6 }, msg: "CHP'nin hukuk devleti ve sorumlulara hesap sorma çıkışı muhalif kamuoyunu kenetledi." }) },
+          { title: "İki tarafı da kına", desc: "Sokak şiddetinin her türlüsüne karşı sağduyu ve itidal çağrısı yap.", hint: "Ordu +2, Gelenekçiler +3, Gerginlik -2 | Sol -5", apply: () => etki(0, 2, -2, -2, 3, -5, 0, { relations: { ap: 5 }, msg: "İtidal çağrısı gerginliği bir miktar düşürdü ama sol gençlik tepki gösterdi." }) }
+        ]
+      },
+      eski_dpliler: {
+        tag: "1969 • SİYASİ HAKLARIN İADESİ",
+        title: "Eski DP’liler",
+        body: "27 Mayıs sonrası siyasi yasaklı hale gelen Celal Bayar ve eski Demokrat Partililerin siyasi haklarının iadesi Meclis gündeminde! Paşa destek verirken ordu sert tepkili.",
+        choices: [
+          { title: "Destek ver", desc: "“Eski yaralar kapansın, demokrasi tam olsun!” diyerek siyasi yasakların kalkmasını destekle.", hint: "Halk +6, Gerginlik -3, Ecevitçiler +3, Gelenekçiler +3 | Ordu -10!", apply: () => etki(6, -10, -3, 3, 3, -3, 0, { relations: { ap: 8 }, msg: "İnönü ve Bayar'ın tarihi barışması halkta büyük takdir topladı ama komuta kademesi çok öfkelendi!" }) },
+          { title: "Karşı çık", desc: "27 Mayıs mirasını ve ordunun hassasiyetini öne çıkararak affa karşı dur.", hint: "Ordu +6 | Halk -6, Gerginlik +4", apply: () => etki(-6, 6, 4, -3, 0, 0, 0, { relations: { ap: -8 }, msg: "Ordu rahatladı ancak demokratik kamuoyunda CHP 'yasakçı' eleştirisiyle karşılaştı." }) }
+        ]
+      },
+      secim_kampanyasi_69: {
+        tag: "1969 • SEÇİM KAMPANYASI",
+        title: "Seçim Kampanyası",
+        body: "12 Ekim 1969 Genel Seçimleri öncesi CHP'nin ana kampanya mesajını belirleme zamanı!",
+        choices: [
+          { title: "Düzen değişikliği", desc: "“Bu düzen değişmelidir!” sloganıyla halkçı ve reformcu bir kampanya yürüt.", hint: "Halk +4, Ecevitçiler +8, Sol +6, Örgüt +3 | Gelenekçiler -5, Ordu -3", apply: () => etki(4, -3, 2, 8, -5, 6, 3, { msg: "'Düzen Değişikliği' kampanyası özellikle kentlerde ve gençlikte büyük ses getirdi." }) },
+          { title: "Laiklik ve devlet", desc: "Cumhuriyet'in kurucu değerleri, laiklik ve devlet istikrarı üzerine geleneksel kampanya yürüt.", hint: "Ordu +5, Gelenekçiler +8 | Ecevitçiler -5, Sol -5, Halk -3", apply: () => etki(-3, 5, 0, -5, 8, -5, 0, { msg: "Geleneksel kampanya devlet çevrelerini rahatlattı ama yeni seçmen çekmekte zorlandı." }) }
         ]
       },
 
-      // Turn 15: 1971 İlkbahar — 12 MART MUHTIRASI!
-      15: {
-        tag: "12 MART 1971 MUHTIRASI",
-        title: L === "inonu_ecevit"
-          ? "12 Mart Muhtırası CHP'yi İkiye Böldü: İnönü ve Ecevit Karşı Karşıya!"
-          : "Radyodan Bildiri: TSK 12 Mart Muhtırası'nı Yayınladı!",
-        body: L === "inonu_ecevit"
-          ? "Genelkurmay Başkanı Tağmaç muhtırayı yayınladı ve eski CHP'li Nihat Erim 'partiler üstü hükümet' kurmak için bakan istiyor. Genel Başkan İsmet İnönü açık darbeyi önlemek için şartlı destekten yana; Genel Sekreter Bülent Ecevit ise 'Bu muhtıra bana ve Ortanın Solu'na karşıdır!' diyerek Genel Sekreterlikten istifa etti!"
-          : "Genelkurmay Başkanı Memduh Tağmaç ve kuvvet komutanları anarşiyi ve reform eksikliğini gerekçe göstererek muhtıra verdi. Eski CHP'li Nihat Erim 'partiler üstü hükümet' kurmak için CHP'den bakan istiyor.",
+      // --- 1970 ---
+      onbes_onalti_haziran: {
+        tag: "HAZİRAN 1970 • BÜYÜK İŞÇİ DİRENİŞİ",
+        title: "15-16 Haziran",
+        body: "DİSK'i kısıtlayan sendika yasasına karşı İstanbul–Kocaeli hattında yüz binlerce işçi yürüdü, sıkıyönetim ilan edildi; ardından %66 devalüasyon geldi!",
         choices: [
-          {
-            title: "Muhtıraya Karşı Çık: “Askeri Vesayete Bakan Vermeyiz!”",
-            desc: "Parlamenter demokrasiyi sonuna kadar savun; partiler üstü teknokrat hükümeti reddet.",
-            hint: "Yüksek demokratik prestij (İşçi/Gençlik/Orta Sınıf ++), TSK Güveni - & Darbe Riski +",
-            apply: () => ({
-              demoShift: { workers: 5, middle: 5, youth: 6, farmers: 3 },
-              tskTrust: -7,
-              coupRisk: 6,
-              dissent: 4,
-              msg: "CHP'nin demokrasiye sahip çıkan dik duruşu halkın gönlünde büyük bir dalga başlattı!"
-            })
-          },
-          {
-            title: "“Parlamento Açık Kalsın Diye” Şartlı Bakan Ver",
-            desc: "Tam bir askeri darbeyi önlemek için reform hükümetine sınırlı destek ver (İnönü çizgisi).",
-            hint: "TSK Güveni +++, Darbe Riski ---, ancak tabanda oy kaybı",
-            apply: () => ({
-              tskTrust: 11,
-              coupRisk: -11,
-              demoShift: { workers: -4, youth: -6, middle: -2 },
-              relations: { center: 6 },
-              msg: "Açık darbe tehlikesi savuşturuldu, Meclis açık kaldı; fakat sol ve genç taban sert tepki gösterdi."
-            })
-          },
-          {
-            title: "AP ile Ortak Sivil Parlamento Cephesi Kur",
-            desc: "Demirel'le buluş: “Reformları asker değil, seçilmiş Meclis yapar!”",
-            hint: s.relations.ap >= 45
-              ? "AP İLİŞKİSİ YETERLİ! Sivil cephe muhtırayı frenler (-10 Darbe Riski + Oy artışı!)"
-              : "AP ile mesafeli olduğunuz için etkisi sınırlı ama yine de olumlu.",
-            apply: () => s.relations.ap >= 45
-              ? { relations: { ap: 10 }, coupRisk: -10, demoShift: { middle: 4, farmers: 3 }, violence: -4, msg: "CHP ve AP'nin ortak sivil iradesi askeri vesayet girişimini boşa çıkardı!" }
-              : { relations: { ap: 6 }, coupRisk: -3, demoShift: { middle: 2 }, msg: "Sivil cephe çağrısı yankı buldu ancak Demirel ile tam uyum sağlanamadı." }
-          }
+          { title: inGov ? "Yasayı Geri Çek ve Sendikal Özgürlüğü Güvenceye Al" : "Anayasa Mahkemesi’ne git", desc: "Sendika özgürlüğünü kısıtlayan düzenlemeye karşı hukuk mücadelesi aç ve işçinin yanında dur.", hint: "Halk +6, Sol +8, Ecevitçiler +5, Gerginlik -3 | Ordu -3", apply: () => etki(6, -3, -3, 5, -3, 8, 3, { msg: "CHP'nin Anayasa Mahkemesi başvurusu işçiler arasında büyük güven yarattı, sokaklar sakinleşti." }) },
+          { title: inGov ? "Sıkıyönetimle Düzeni Sağla ve İşçilere Uyarı Yap" : "Hükümete Düzen Çağrısı Yap", desc: "Yürüyüşlerin anarşiye dönüşmemesi için devlet otoritesi çağrısı yap.", hint: "Ordu +4, Gelenekçiler +5 | Halk -6, Sol -10", apply: () => etki(-6, 4, 2, -3, 5, -10, 0, { msg: "Sert düzen çağrısı orduyu rahatlattı ama işçi ve sendika tabanı CHP'ye sırtını döndü." }) }
+        ]
+      },
+      ap_bolunuyor: {
+        tag: "ARALIK 1970 • SAĞDA BÜYÜK YARILMA",
+        title: "AP Bölünüyor",
+        body: "Adalet Partisi'nden kopan Ferruh Bozbeyli ve 41'ler Demokratik Parti'yi, Necmettin Erbakan ise Milli Nizam Partisi'ni kuruyor! Merkez sağ ilk kez parçalanıyor.",
+        choices: [
+          { title: "Kendi programına odaklan", desc: "Sağdaki kavgaya bulaşma; CHP'nin halkçı programını ve taşra örgütünü güçlendir.", hint: "Örgüt +5, Ecevitçiler +3, Halk +2 (AP tabanı bölünür!)", apply: () => etki(2, 0, 0, 3, 0, 0, 5, { rightSplit: "dp_1970", msg: "CHP kendi çizgisini güçlendirirken AP'den kopan Demokratik Parti ve Milli Nizam sağı böldü!" }) },
+          { title: "Kopanlarla ittifak ara", desc: "Demirel'i düşürmek için AP'den ayrılan muhafazakâr 41'lerle Meclis işbirliği ara.", hint: "Gelenekçiler +3, Merkez +8 | Ecevitçiler -5, Sol -6, Örgüt -3", apply: () => etki(-3, 0, 0, -5, 3, -6, -3, { rightSplit: "dp_1970", relations: { center: 8 }, msg: "Kopan sağcılarla temas gelenekçileri memnun etti ama sol tabanda kafa karışıklığı yarattı." }) }
         ]
       },
 
-      // Turn 18: 1972 İlkbahar — 5. OLAĞANÜSTÜ KURULTAY ("YA BEN, YA BÜLENT!")
-      18: {
+      // --- 1971 ---
+      oniki_mart: {
+        tag: "12 MART 1971 • ASKERİ MUHTIRA",
+        title: "12 Mart",
+        body: "Genelkurmay Başkanı Memduh Tağmaç ve kuvvet komutanları radyodan 12 Mart Muhtırası'nı okuttu! Demirel istifa etti. CHP içinde İnönü ile Ecevit tamamen ayrı düşüyor!",
+        choices: [
+          { title: "Ecevit: karşı çık ve istifa et", desc: "“Bu muhtıra demokrasiye ve Ortanın Solu'na karşıdır!” diyerek askeri vesayete kesin tavır al.", hint: "Halk +10, Ecevitçiler +10, Sol +8 | Ordu -15, Gelenekçiler -10, Örgüt -5", apply: () => etki(10, -15, 0, 10, -10, 8, -5, { msg: "Muhtıraya karşı sert demokratik tavır halkta büyük sempati doğurdu ama ordu ve İnönü kanadı sertleşti!" }) },
+          { title: "İnönü: temkinli kal", desc: "Açık bir askeri darbeyi önlemek için parlamentonun açık kalmasına odaklan ve temkinli konuş.", hint: "Ordu +10, Gelenekçiler +10 | Halk -8, Ecevitçiler -12, Sol -10", apply: () => etki(-8, 10, 0, -12, 10, -10, 0, { msg: "Temkinli devlet adamlığı orduyu yatıştırdı ama tabanda 'askerle uzlaşma' öfkesi büyüdü." }) }
+        ]
+      },
+      erim_hukumeti: {
+        tag: "MART 1971 • PARTİLER ÜSTÜ HÜKÜMET",
+        title: "Erim Hükümeti",
+        body: "CHP'li Nihat Erim partiden istifa edip komutanların desteğiyle 'partiler üstü hükümet' kuruyor ve CHP'den bakan istiyor!",
+        choices: [
+          { title: "İnönü destek versin", desc: "Meclis'in tamamen kapanmaması için Nihat Erim hükümetine şartlı bakan ve güvenoyu ver.", hint: "Ordu +10, Gelenekçiler +10 | Halk -5, Sol -8, Ecevitçiler -5", apply: () => etki(-5, 10, 0, -5, 10, -8, -3, { msg: "Erim hükümetine bakan verildi; açık darbe önlendi ama parti içi çatlak derinleşti." }) },
+          { title: "Bakan verme", desc: "Muhtıra hükümetine ortak olmayı reddet, parlamenter muhalefette kal!", hint: "Halk +5, Ecevitçiler +8, Sol +6, Örgüt +3 | Ordu -10, Gelenekçiler -8", apply: () => etki(5, -10, 2, 8, -8, 6, 3, { msg: "Bakan verilmemesi demokratik onuru korudu ama Genelkurmay ile gerilim yükseldi." }) }
+        ]
+      },
+      balyoz_harekati: {
+        tag: "1971 YAZ • SIKIYÖNETİM",
+        title: "Balyoz Harekâtı",
+        body: "Sıkıyönetim altında 'Balyoz Harekâtı' başlatıldı; yazarlar, sendikacılar, akademisyenler ve gençler yaygın biçimde tutuklanıyor.",
+        choices: [
+          { title: "Hak ihlallerini dile getir", desc: "Meclis kürsüsünden hukuk devleti, işkenceye hayır ve düşünce özgürlüğü çağrısı yap!", hint: "Sol +10, Ecevitçiler +5, Halk +3 | Ordu -8, Gelenekçiler -4", apply: () => etki(3, -8, 0, 5, -4, 10, 0, { foreign: { eu: 4 }, msg: "İnsan hakları savunusu Avrupa'da ve demokratik kamuoyunda büyük yankı uyandırdı." }) },
+          { title: "Sessiz kal", desc: "Sıkıyönetim komutanlarıyla çatışmamak için operasyonlar konusunda suskun kal.", hint: "Ordu +5, Gelenekçiler +3 | Sol -10, Gerginlik +3, Örgüt -3", apply: () => etki(-3, 5, 3, -3, 3, -10, -3, { msg: "Sessizlik komuta kademesini rahatlattı ama sol tabanda büyük hayal kırıklığı yarattı." }) }
+        ]
+      },
+      anayasa_degisikligi: {
+        tag: "1971 SONBAHAR • 1961 ANAYASASI",
+        title: "Anayasa Değişikliği",
+        body: "1961 Anayasası'nın özgürlüklerini, TRT ve üniversite özerkliğini daraltan anayasa paketi TBMM'de oylanıyor.",
+        choices: [
+          { title: "Pazarlıkla destekle", desc: "Daha ağır maddeleri törpülemek için Meclis pazarlığıyla pakete sınırlı destek ver.", hint: "Ordu +6, Gelenekçiler +5 | Sol -8, Halk -3", apply: () => etki(-3, 6, 0, -3, 5, -8, 0, { msg: "Pazarlıkla bazı aşırı maddeler yumuşatıldı ama özgürlüklerin budanması tabanı üzdü." }) },
+          { title: "Reddet", desc: "1961 Anayasası'nın özgürlükçü ruhunu sonuna kadar savun ve pakete hayır oyu ver!", hint: "Sol +8, Ecevitçiler +6, Halk +4 | Ordu -10, Gelenekçiler -6", apply: () => etki(4, -10, 2, 6, -6, 8, 0, { foreign: { eu: 3 }, msg: "Anayasal özgürlüklere sahip çıkılması CHP'nin demokratik itibarını yükseltti." }) }
+        ]
+      },
+      hashas_yasagi_71: {
+        tag: "🌍 1971 KIŞ • ABD BASKISI & MSP'NİN DOĞUŞU",
+        title: "Nixon'ın Haşhaş Yasağı Baskısı ve MSP'nin Doğuşu",
+        body: "ABD Başkanı Nixon'ın baskısıyla 7 ilde haşhaş ekimi yasaklandı, yüz binlerce Afyon-Uşak-Isparta köylüsü ayakta! Bu arada kapatılan Milli Nizam'ın yerine Milli Selamet Partisi (MSP) doğuyor.",
+        choices: [
+          { title: "“Haşhaş Yasağı Köylümüze İhanettir — İktidarda Kaldıracağız!”", desc: "Üretici köylülerin yanında dur; ABD dayatmasına karşı çık.", hint: "Köylü Oyu ++, ABD -8, MSP +6 (MSP sahneye çıkar!)", apply: () => ({ rightSplit: "msp_1972", demoShift: { farmers: 2.5, conservative: 1.2 }, foreign: { usa: -8, ussr: 3 }, economy: -2, relations: { msp: 6 }, msg: "Haşhaş köylüsü CHP'nin sözünü alkışladı; MSP de muhafazakâr tabanda yükselişe geçti." }) },
+          { title: "Hükümete ABD Tazminatının Adil Dağıtımını Tavsiye Et", desc: "Washington ile gerilime girmeden 35 milyon dolarlık telafi fonunun köylüye ödenmesini iste.", hint: "ABD +8, Ekonomi +4 | Köylü tabanda kırgınlık", apply: () => ({ rightSplit: "msp_1972", economy: 4, foreign: { usa: 8 }, demoShift: { farmers: -1.5, middle: 1 }, msg: "Washington rahatladı ama Ege ve İç Anadolu çiftçisi hayal kırıklığı yaşadı." }) }
+        ]
+      },
+
+      // --- 1972 ---
+      idam_dosyasi: {
+        tag: "1972 İLKBAHAR • TBMM OYLAMASI",
+        title: "İdam Dosyası",
+        body: "Deniz Gezmiş, Yusuf Aslan ve Hüseyin İnan'ın idam cezaları TBMM'de oylanacak. Tüm Türkiye nefesini tuttu!",
+        choices: [
+          { title: "Karşı çık", desc: "“Siyasi suçlarda idam toplumsal yarayı büyütür!” diyerek idamlara hayır oyu ver.", hint: "Sol +10, Ecevitçiler +5, Halk +3 | Ordu -8, Gelenekçiler -3", apply: () => etki(3, -8, 0, 5, -3, 10, 0, { foreign: { eu: 4 }, msg: "İdamlara karşı hukuki duruş gençlik ve aydınlar arasında tarihi bir saygı uyandırdı." }) },
+          { title: "Sessiz kal", desc: "Yargı kararına karışmamak adına oylamada çekimser / sessiz kal.", hint: "Ordu +5, Gelenekçiler +3 | Sol -12, Halk -7, Örgüt -3", apply: () => etki(-7, 5, 3, -5, 3, -12, -3, { msg: "Sessizlik gençlik ve sol kanatta derin bir kopuşa yol açtı." }) }
+        ]
+      },
+      ya_ben_ya_bulent: {
         tag: "MAYIS 1972 • 5. OLAĞANÜSTÜ KURULTAY",
-        title: L === "inonu_ecevit"
-          ? "TARİHİ HESAPLAŞMA: 5. Olağanüstü Kurultay — “Ya Ben, Ya Bülent!”"
-          : "1972 Kurultayı: Merkez Sağ CHP Güven Oylamasında!",
+        title: "Ya Ben, Ya Bülent",
         body: L === "inonu_ecevit"
-          ? "1965'ten bu yana partiyi birlikte yöneten İsmet İnönü ile Bülent Ecevit arasında 12 Mart sonrası ipler tamamen koptu! Paşa kürsüden delegelere tarihi restini çekti: “Ya ben, ya Bülent!” Kurultay sandığı açıldı — 1972–1980 arasında CHP'yi kimin ve hangi ideolojiyle yöneteceğini şimdi belirle!"
-          : "12 Mart sonrası toplanan 1972 Kurultayı'nda Turhan Feyzioğlu'nun Merkez Sağ çizgisi güven oylamasında! Mevcut çizgiyle mi devam edeceksin, yoksa sol kanatla barışıp Bülent Ecevit'i geri mi çağıracaksın?",
+          ? "1965'ten bu yana partiyi yöneten İsmet İnönü ile Bülent Ecevit 5. Olağanüstü Kurultay'da karşı karşıya! Paşa kürsüden tarihi restini çekti: “Ya ben, ya Bülent!” (Kurultay matematiği: Ecevit+Örgüt/2 vs Gelenekçiler — ama son söz senin!)"
+          : "1972 Kurultayı'nda Merkez Sağ CHP güven oylamasında! Feyzioğlu ile devam mı, yoksa Ecevit'le birleşip Demokratik Sol'a mı geçeceksin?",
         choices: L === "inonu_ecevit"
           ? [
-              {
-                title: "Bülent Ecevit Genel Başkan Olsun! (Demokratik Sol Hareketi)",
-                desc: "Delegeler Ecevit'i seçer; İnönü 33 yıllık genel başkanlıktan ayrılır. CHP halkçı Demokratik Sol harekete dönüşür!",
-                hint: "🚀 YENİ ROTA: İşçi/Köylü/Gençlikte büyük oy sıçraması & yüksek iktidar potansiyeli; TSK biraz temkinli olur.",
-                apply: () => ({
-                  switchLeader: "ecevit",
-                  dissent: -6,
-                  tskTrust: -12,
-                  coupRisk: 4,
-                  demoShift: { workers: 3, farmers: 2.8, youth: 4 },
-                  msg: "TARİHİ DEĞİŞİM! 5. Olağanüstü Kurultay'da Bülent Ecevit Genel Başkan seçildi — Demokratik Sol dönemi başladı!"
-                })
-              },
-              {
-                title: "İsmet İnönü Kalsın! (Geleneksel Ortanın Solu — Ağır Oy Kaybı Riski)",
-                desc: "Delegeler Paşa'nın restine uyar; İnönü liderliğini korur, Ecevit ve yenilikçiler partiden tasfiye edilir.",
-                hint: "🛡️ TSK Güveni ve darbe freni çok yüksek kalır — ANCAK her dönem ağır seçmen kaybı başlar!",
-                apply: () => ({
-                  switchLeader: "inonu",
-                  dissent: -4,
-                  tskTrust: 8,
-                  coupRisk: -6,
-                  demoShift: { workers: -4, youth: -7, middle: -2 },
-                  msg: "Paşa kurultayı kazandı! Devlet ve TSK nezdindeki ağırlık korundu; fakat gençlik ve işçi tabanında büyük kopuş başladı."
-                })
-              },
-              {
-                title: "Sürpriz Uzlaşma: Turhan Feyzioğlu Geri Dönsün! (Merkez Sağ CHP)",
-                desc: "İnönü–Ecevit kavgasından bunalan delegeler eski kurmay Turhan Feyzioğlu'nu çağırıp CHP'yi Merkez Sağ'a çevirir!",
-                hint: "🏛️ YENİ ROTA: Ekonomi & AP'den oy çekme çok güçlenir; sol kanat tamamen kopar ve sokak şiddeti artar.",
-                apply: () => ({
-                  switchLeader: "feyzioglu",
-                  dissent: 4,
-                  economy: 8,
-                  relations: { ap: 12, center: 14 },
-                  violence: 6,
-                  demoShift: { business: 7, conservative: 6, workers: -6, youth: -8 },
-                  msg: "KURULTAYDA ŞOK! Turhan Feyzioğlu geri dönerek Genel Başkan seçildi — CHP Merkez Sağ çizgiye geçti!"
-                })
-              }
+              { title: "Ecevit kazansın (Demokratik Sol Hareketi)", desc: "Delegeler Ecevit'i seçer; İnönü 33 yıllık genel başkanlıktan ayrılır. CHP Demokratik Sol'a geçer!", hint: "🚀 YENİ ROTA: Halk +10, Ecevitçiler +20, Örgüt +8 | Gelenekçiler -20, Ordu -5", apply: () => etki(10, -5, 0, 20, -20, 5, 8, { switchLeader: "ecevit", msg: "TARİHİ DEĞİŞİM! Bülent Ecevit Genel Başkan seçildi — Demokratik Sol dönemi başladı!" }) },
+              { title: "İnönü kalsın (Geleneksel Ortanın Solu — Ağır Oy Kaybı!)", desc: "Paşa koltuğu korur; Ecevit ve yenilikçiler tasfiye olur.", hint: "🛡️ Ordu +8, Gelenekçiler +15 | Halk -10, Ecevitçiler -20, Örgüt -8 ve HER DÖNEM OY KAYBI başlar!", apply: () => etki(-10, 8, 0, -20, 15, -10, -8, { switchLeader: "inonu", msg: "İsmet İnönü kurultayı kazandı! Ordu rahatladı ama gençlik ve yenilikçiler koparken ağır oy kaybı başladı." }) },
+              { title: "Sürpriz Uzlaşma: Turhan Feyzioğlu Geri Dönsün (Merkez Sağ CHP)", desc: "Kavgalardan yorulan delegeler Feyzioğlu'nu çağırıp CHP'yi Merkez Sağ'a çevirir!", hint: "🏛️ YENİ ROTA: Ekonomi +8, AP +10, AB +5 | Sol tamamen kopar, Sokak Şiddeti artar!", apply: () => ({ switchLeader: "feyzioglu", economy: 8, relations: { ap: 10, center: 12 }, foreign: { eu: 5, usa: 5 }, violence: 6, demoShift: { business: 4, conservative: 3, workers: -4, youth: -6 }, msg: "KURULTAYDA ŞOK! Turhan Feyzioğlu geri dönüp Genel Başkan seçildi — CHP artık Merkez Sağ!" }) }
             ]
           : [
-              {
-                title: "Turhan Feyzioğlu ile Devam — Merkez Sağ & Devlet Düzeni",
-                desc: "Merkez Sağ programı perçinle; hür teşebbüs ve TSK uyumuyla 1973 seçimlerine hazırlan.",
-                hint: "Parti Gerilimi --, TSK Güveni ++, Darbe Riski --",
-                apply: () => ({
-                  dissent: -10,
-                  tskTrust: 7,
-                  coupRisk: -6,
-                  demoShift: { business: 4, conservative: 3 },
-                  msg: "Feyzioğlu kurultaydan güçlü güvenoyuyla çıktı; Merkez Sağ CHP 1973 seçimlerine kilitlendi."
-                })
-              },
-              {
-                title: "ROTA DEĞİŞTİR: Bülent Ecevit ile Büyük Birleşme (Demokratik Sol'a Dönüş!)",
-                desc: "Kurultayda sol kanatla barışıp Bülent Ecevit'i Genel Başkan seç!",
-                hint: "⚠️ Parti liderini ve rotasını Demokratik Sol'a çevirir!",
-                apply: () => ({
-                  switchLeader: "ecevit",
-                  dissent: 4,
-                  demoShift: { workers: 6, farmers: 5, youth: 7 },
-                  msg: "Kurultayda büyük birleşme! Bülent Ecevit Genel Başkan seçildi ve Demokratik Sol dönem başladı!"
-                })
-              }
+              { title: "Turhan Feyzioğlu ile Merkez Sağ Rotada Devam Et", desc: "Hür teşebbüs ve devletçi merkez sağ çizgisini perçinle.", hint: "Ordu +6, Gelenekçiler +8, Ekonomi +4", apply: () => etki(2, 6, 0, -4, 8, -4, 4, { economy: 4, msg: "Feyzioğlu kurultaydan güçlü güvenoyuyla çıktı." }) },
+              { title: "Bülent Ecevit ile Birleş (Demokratik Sol'a Geç!)", desc: "Sol kanatla barışıp Bülent Ecevit'i Genel Başkan seç!", hint: "🚀 YENİ ROTA: Demokratik Sol'a geçiş!", apply: () => etki(8, -5, 0, 18, -12, 8, 6, { switchLeader: "ecevit", msg: "Büyük birleşme! Bülent Ecevit Genel Başkan seçildi." }) }
             ]
       },
+      satirin_ayrilisi: {
+        tag: "1972 YAZ • PARTİ İÇİ KOPUŞ",
+        title: "Satır’ın Ayrılışı",
+        body: "1972 Kurultayı sonrası Kemal Satır ve gelenekçi ekibi partiden kopup Cumhuriyetçi Parti'yi kurma noktasında!",
+        choices: [
+          { title: "Yolları ayır", desc: "İdeolojik bütünlük için eski kadroların ayrılmasına izin ver.", hint: "Ecevitçiler +8, Sol +5, Halk +2 | Gelenekçiler -12, Örgüt -6", apply: () => etki(2, 0, 0, 8, -12, 5, -6, { msg: "Kemal Satır ve ekibi ayrılıp Cumhuriyetçi Parti'yi kurdu; parti yönetimi tek sesli hale geldi." }) },
+          { title: "Yönetimde yer ver", desc: "Kırgın gelenekçilere Parti Meclisi'nde kontenjan vererek kopuşu önle.", hint: "Gelenekçiler +10, Örgüt +3 | Ecevitçiler -8, Sol -4", apply: () => etki(-2, 0, 0, -8, 10, -4, 3, { msg: "Gelenekçiler yönetimde tutuldu; kopuş önlendi ama yenilikçi kadro yavaşladı." }) }
+        ]
+      },
 
-      // Turn 21: 1973 İlkbahar — CUMHURBAŞKANLIĞI KRİZİ (FARUK GÜRLER)
-      21: {
+      // --- 1973 ---
+      kosk_secimi_73: {
         tag: "MART 1973 • CUMHURBAŞKANLIĞI KRİZİ",
-        title: "Meclis Çevresinde Askeri Baskı: Faruk Gürler Dayatması!",
-        body: "Eski Genelkurmay Başkanı Faruk Gürler'in Cumhurbaşkanı seçilmesi için TBMM'ye yoğun baskı var. Demirel direniyor — CHP ile AP el sıkışırsa sivil bir uzlaşı adayı (Fahri Korutürk) seçilebilir!",
+        title: "Köşk Seçimi",
+        body: "Komutanlar emekli Genelkurmay Başkanı Faruk Gürler'in Cumhurbaşkanı seçilmesi için Meclis'i baskı altında tutuyor! Demirel direniyor.",
         choices: [
-          {
-            title: "Demirel ile Anlaş: Ortak Uzlaşı Adayı Fahri Korutürk!",
-            desc: "Askeri dayatmayı parlamenter iradeyle aş; hem Meclis'in hem ordunun saygı duyduğu adayda birleş.",
-            hint: "Tarihsel başarı! Darbe Riski ---, AP İlişkisi +++, Demokrasi puanı +",
-            apply: () => ({
-              relations: { ap: 14 },
-              coupRisk: -11,
-              tskTrust: 4,
-              violence: -5,
-              demoShift: { middle: 4, farmers: 2 },
-              msg: "TBMM'nin sivil zaferi! Fahri Korutürk ortak adayla seçildi, askeri baskı kırıldı!"
-            })
-          },
-          {
-            title: "Faruk Gürler'e Destek Vererek Krizden Çık",
-            desc: "Orduyla karşı karşıya gelmeden süreci kapat.",
-            hint: "TSK Güveni ++, ama halk nezdinde oy ve AP ilişkisi ciddi düşer",
-            apply: () => ({
-              tskTrust: 10,
-              coupRisk: -4,
-              relations: { ap: -12 },
-              demoShift: { middle: -5, youth: -6, workers: -3 },
-              msg: "Ordu memnun oldu ancak halk nezdinde CHP'nin sivil demokrasi itibarı ağır yara aldı."
-            })
-          }
+          { title: "Dayatmaya karşı dur (Fahri Korutürk Uzlaşısı)", desc: "Askeri dayatmaya boyun eğme; Meclis'te sivil uzlaşı adayı Fahri Korutürk için diren!", hint: "Halk +8, Ecevitçiler +8, Gerginlik -3, AP +8 | Ordu -6", apply: () => etki(8, -6, -3, 8, -3, 4, 0, { relations: { ap: 8 }, coupRisk: -6, msg: "TBMM askeri dayatmayı kırdı! Ortak aday Fahri Korutürk Cumhurbaşkanı seçildi!" }) },
+          { title: "Gürler’i destekle", desc: "Komuta kademesiyle çatışmamak için Faruk Gürler'e oy ver.", hint: "Ordu +8, Gelenekçiler +5 | Halk -8, Ecevitçiler -8, AP -10", apply: () => etki(-8, 8, 2, -8, 5, -6, -3, { relations: { ap: -10 }, msg: "Ordu memnun oldu ama halk nezdinde CHP'nin sivil demokrasi prestiji ağır yara aldı." }) }
+        ]
+      },
+      ak_gunlere: {
+        tag: "1973 YAZ • SEÇİM BİLDİRGESİ",
+        title: "Ak Günlere",
+        body: "14 Ekim 1973 seçimleri için tarihi seçim bildirgesi hazırlanıyor! CHP halka nasıl bir vizyon sunacak?",
+        choices: [
+          { title: "Halkçı, iddialı program (“Ak Günlere!”)", desc: "Köykent, halk sektörü, genel af ve demokratik özgürlüklerle iddialı bir manifesto ilan et!", hint: "Halk +10, Örgüt +6, Ecevitçiler +6, Sol +6 | Ordu -3, Gelenekçiler -3", apply: () => etki(10, -3, 0, 6, -3, 6, 6, { msg: "'Ak Günlere' bildirgesi meydanlarda umut rüzgârı estirdi!" }) },
+          { title: "İhtiyatlı program", desc: "Devlet bütçesini ve sermayeyi ürkütmeyecek temkinli bir seçim programı yaz.", hint: "Gelenekçiler +6, Ordu +3 | Halk -3, Sol -5", apply: () => etki(-3, 3, 0, -3, 6, -5, 0, { msg: "İhtiyatlı program iş dünyasını rahatlattı ama sokakta beklenen coşkuyu yaratamadı." }) }
+        ]
+      },
+      yom_kippur_opec: {
+        tag: "🌍 EKİM 1973 • YOM KİPPUR & OPEC PETROL ŞOKU",
+        title: "Yom Kippur Savaşı ve OPEC Petrol Ambargosu",
+        body: "Seçime günler kala Orta Doğu'da Yom Kippur Savaşı patladı; OPEC Batı'ya petrol ambargosu ilan etti! Türkiye'de AP tabanı MSP ve Demokratik Parti arasında üçe bölündü.",
+        choices: [
+          { title: inGov ? "Üslerin Kullanımını Reddet, Arap Ülkeleriyle Dostluk Kur!" : "Hükümete Üslerin Kullanılmamasını ve Arap Ülkeleriyle Dostluk Tavsiye Et!", desc: "İsrail'e silah sevkiyatında Türk üslerinin kullanılmasına karşı çık; petrol akışını koru.", hint: "MSP +8 (1973 koalisyon kapısı!), ABD -6, SSCB +4", apply: () => ({ rightSplit: "msp_1973", relations: { msp: 8 }, foreign: { usa: -6, ussr: 4 }, economy: -2, inflation: 4, msg: "Dengeli Orta Doğu tavrı hem petrol şokunu hafifletti hem Erbakan'ın MSP'siyle sıcak bir diyalog açtı!" }) },
+          { title: inGov ? "NATO Çizgisinde Kal ve Acil Enerji Tasarrufu İlan Et" : "Hükümete NATO Dengesi ve Enerji Tasarrufu Tavsiye Et", desc: "Batı çizgisinden sapmadan iç tasarrufa gidilmesini öner.", hint: "ABD +6, TSK +4 | Ekonomi -5, Enflasyon +6", apply: () => ({ rightSplit: "msp_1973", foreign: { usa: 6 }, tskTrust: 4, economy: -5, inflation: 6, msg: "Petrol şoku fiyatları yukarı çekti; sağ oylar AP, MSP ve DP arasında bölündü." }) }
+        ]
+      },
+      yerel_secimler_73: {
+        tag: "ARALIK 1973 • YEREL SEÇİMLER",
+        title: "Yerel Seçimler",
+        body: "Genel seçimin hemen ardından Aralık 1973 Yerel Seçimleri geldi! İstanbul, Ankara ve İzmir gibi büyükşehirler için aday stratejin ne olacak?",
+        choices: [
+          { title: "Yeni, halkçı adaylar", desc: "Ahmet İsvan, Vedat Dalokay gibi kentli, çağdaş ve halkçı yeni yüzleri aday göster!", hint: "Halk +6, Örgüt +8, Ecevitçiler +5, Sol +3", apply: () => etki(6, 0, 0, 5, -3, 3, 8, { msg: "CHP İstanbul, Ankara ve İzmir başta olmak üzere büyükşehir belediyelerinde tarihi zafer kazandı!" }) },
+          { title: "Eski eşraf adayları", desc: "Geleneksel taşra eşrafına ve eski belediye başkanlarına güven.", hint: "Gelenekçiler +6 | Halk -4, Örgüt -5, Sol -5", apply: () => etki(-4, 0, 0, -3, 6, -5, -5, { msg: "Eski kadrolar kentlerdeki değişim dalgasını yakalayamadı." }) }
         ]
       },
 
-      // Turn 23: 1973 Kış (Ekim) — 1973 GENEL SEÇİMLERİ!
-      23: {
-        isElection: true,
-        electionYear: 1973,
-        tag: "1973 GENEL SEÇİMLERİ",
-        title: "Büyük Seçim: 1973 Genel Seçimleri!",
-        body: "12 Mart sonrası ilk özgür seçim! Halk sandık başına gidiyor. CHP iktidar kapısını aralayabilecek mi?"
-      },
-
-      // Turn 25: 1974 Yaz — KIBRIS BARIŞ HAREKÂTI!
-      25: {
-        tag: "TEMMUZ 1974 • KIBRIS BARIŞ HAREKÂTI",
-        title: "Kıbrıs'ta Darbe! “Ayşe Tatile Çıksın” Tarihi Anı!",
+      // --- 1974 ---
+      msp_koalisyonu_74: {
+        tag: "OCAK 1974 • KOALİSYON MASASI",
+        title: "MSP Koalisyonu",
         body: inGov
-          ? "Yunan cuntası Kıbrıs'ta Makarios'u devirdi; Türklerin can güvenliği tehlikede! Başbakanlık koltuğunda karar senin: Garantörlük hakkıyla Barış Harekâtı'nı başlatacak mısın?"
-          : "Kıbrıs'ta Sampson darbesi oldu ve hükümet harekât hazırlığında. CHP Meclis'te nasıl tavır alacak?",
+          ? "Erbakan'ın MSP'siyle hükümet protokolünün en hassas maddeleri (eğitim, sanayi, laiklik ve af) masada!"
+          : "1973 sonrası hükümet bunalımı sürüyor; Necmettin Erbakan'ın MSP'si masaya geldi ve tarihi CHP–MSP koalisyonunu teklif ediyor!",
         choices: [
-          {
-            title: inGov
-              ? "Barış Harekâtı Emrini Ver! “Biz Barış Götürüyoruz!”"
-              : "Hükümete Tam Milli Destek Ver!",
-            desc: "Garantörlük hakkını kullan ve Türk ordusunun arkasında sarsılmaz sivil irade göster.",
-            hint: "Muazzam oy patlaması (Tüm kesimler ++), TSK +++, Darbe Riski --; ancak ABD ambargosu ekonomiyi sarsacak!",
-            apply: () => ({
-              demoShift: inGov
-                ? { workers: 2.8, farmers: 3.8, middle: 3.2, conservative: 2.5, youth: 2 }
-                : { farmers: 1.8, middle: 1.8, conservative: 1.2 },
-              tskTrust: inGov ? 11 : 6,
-              coupRisk: inGov ? -7 : -4,
-              economy: inGov ? -11 : -5,
-              inflation: inGov ? 7 : 3,
-              msg: inGov
-                ? "Kıbrıs Barış Harekâtı başarıyla gerçekleşti! Türkiye sokaklarında büyük coşku var, ancak ABD silah ambargosu ekonomiyi sert vuracak."
-                : "CHP'nin milli birlik duruşu toplumda ve orduda büyük saygı uyandırdı."
-            })
-          },
-          {
-            title: "Sınırlı Müdahale + Hızlı Cenevre Diplomasisi",
-            desc: "İlk köprübaşını kurduktan hemen sonra uluslararası masada ambargosuz anlaşma ara.",
-            hint: "Ekonomi daha az zarar görür, dengeli prestij ve TSK uyumu.",
-            apply: () => ({
-              demoShift: { farmers: 3, middle: 4 },
-              tskTrust: 6,
-              coupRisk: -5,
-              economy: -2,
-              msg: "Dengeli diplomasi hem adadaki Türk toplumunu güvenceye aldı hem de Batı yaptırımlarını yumuşattı."
-            })
-          }
+          { title: inGov ? "Koalisyon Protokolünü İmzala ve İktidarı Güçlendir" : "Koalisyonu kur (CHP–MSP Hükümeti!)", desc: "Erbakan'la tarihi uzlaşmayı resmileştir; Başbakanlık koltuğunda reformlara başla!", hint: "Halk +6, Ecevitçiler +5, Gerginlik -3, Örgüt +3 | Gelenekçiler -8, Ordu -3", apply: () => etki(6, -3, -3, 5, -8, 0, 3, !inGov ? { forceCoalition: "msp", relations: { msp: 10 }, msg: "Tarihi CHP–MSP Koalisyonu kuruldu! Ecevit Başbakan, Erbakan Başbakan Yardımcısı!" } : { relations: { msp: 8 }, msg: "CHP–MSP hükümet protokolü sağlamlaştırıldı; icraat dönemi hızlandı." }) },
+          { title: inGov ? "Laiklik Kırmızı Çizgisini Sertleştir (Koalisyonu Zora Sok)" : "Muhalefette kal", desc: "MSP ile ideolojik uyuşmazlık yüzünden masadan kalk!", hint: "Gelenekçiler +5 | Halk -7, Gerginlik +6, Örgüt -3", apply: () => etki(-7, 0, 6, -5, 5, 0, -3, { relations: { msp: -10 }, msg: "MSP ile anlaşmazlık hükümet bunalımını ve sokak gerginliğini tırmandırdı." }) }
+        ]
+      },
+      genel_af: {
+        tag: "1974 İLKBAHAR • AF YASASI",
+        title: "Genel Af",
+        body: "Cumhuriyetin 50. yılı nedeniyle çıkarılacak Genel Af yasasında düşünce suçluları (141-142. maddeler) affa girecek mi?",
+        choices: [
+          { title: inGov ? "Kapsamı geniş tut (Düşünce Suçlularını Dahil Et)" : "Meclis'te Geniş Kapsamlı Genel Af Öner", desc: "12 Mart döneminde fikirleri yüzünden hapsedilen yazar ve gençlerin de affedilmesini savun.", hint: "Sol +10, Halk +3, Gerginlik -2, AB +5 | Ordu -6", apply: () => etki(3, -6, -2, 3, -3, 10, 0, { foreign: { eu: 5 }, msg: "Geniş af duruşu demokratik çevreleri ve Avrupa'yı memnun etti ama ordu ve MSP içinde gerilim yarattı." }) },
+          { title: inGov ? "Dar tut (Siyasi Maddeleri Dışarıda Bırak)" : "Hükümete Dar Kapsamlı Af Tavsiye Et", desc: "Ordu ve sağ ortaklarla çatışmamak için siyasi suçluları kapsam dışı bırak.", hint: "Ordu +3, Gelenekçiler +3 | Sol -10, Gerginlik +3", apply: () => etki(-2, 3, 3, -3, 3, -10, 0, { msg: "Dar kapsamlı af orduyu yatıştırdı ama sol kanatta sert hayal kırıklığı yarattı." }) }
+        ]
+      },
+      hashas_74: {
+        tag: "🌍 HAZİRAN 1974 • HAŞHAŞ KRİZİ",
+        title: "Haşhaş",
+        body: "ABD 1971'de koyduğu haşhaş ekim yasağının sürmesini istiyor ve yaptırım tehdidi savuruyor! Afyon, Uşak, Isparta köylüsü ise sözünü bekliyor.",
+        choices: [
+          { title: inGov ? "Ekimi serbest bırak!" : "Meclis'te Ekimin Serbest Bırakılması İçin Kanun Teklifi Ver!", desc: "Kontrollü (çizmeden kapsül) yöntemle Türk köylüsüne ekim hakkını geri ver!", hint: "Halk +10, Örgüt +5, Ecevitçiler +5, Ordu +3 | ABD -14 & Ekonomi -5", apply: () => etki(10, 3, 0, 5, 2, 3, 5, { foreign: { usa: -14, eu: 3, ussr: 4 }, economy: inGov ? -5 : -2, msg: "Haşhaş ekimi yeniden serbest! Anadolu'da bayram havası var ama Washington küplere bindi!" }) },
+          { title: inGov ? "Yasağı sürdür" : "Hükümete ABD Baskısına Karşı Yasağın Sürmesini Tavsiye Et", desc: "ABD ile yaptırım krizine girmemek için yasağı devam ettir.", hint: "ABD +10, Ekonomi +4 | Halk -8, Ecevitçiler -5, Sol -6, Örgüt -5", apply: () => etki(-8, 0, 0, -5, 0, -6, -5, { foreign: { usa: 10 }, economy: 4, msg: "Washington rahatladı ama Anadolu köylüsü ve parti tabanı sert tepki gösterdi." }) }
+        ]
+      },
+      kibris_74: {
+        tag: "TEMMUZ 1974 • KIBRIS BARIŞ HAREKÂTI",
+        title: "Kıbrıs",
+        body: inGov
+          ? "Adada Yunan cuntası destekli Sampson darbesi oldu! Türklerin can güvenliği tehlikede. Başbakanlık koltuğunda tarihi karar senin!"
+          : "Adada Yunan cuntası destekli darbe oldu! Hükümet harekât hazırlığında; CHP'nin tavrı ne olacak?",
+        choices: [
+          { title: inGov ? "Harekât! (“Ayşe Tatile Çıksın!”)" : "Hükümete Tam Milli Destekle Harekât Tavsiye Et!", desc: "Garantörlük hakkını kullan ve Türk ordusunun arkasında sarsılmaz irade göster!", hint: "Halk +18, Ordu +12, Ecevitçiler +12, Örgüt +8 | ABD -12 & Ekonomi -9", apply: () => etki(inGov ? 18 : 10, inGov ? 12 : 7, 0, 12, 5, 3, 8, { foreign: { usa: -12, eu: -4 }, economy: inGov ? -9 : -4, inflation: inGov ? 6 : 2, msg: "Kıbrıs Barış Harekâtı zaferle sonuçlandı! Türkiye sokaklarında tarihi coşku var!" }) },
+          { title: inGov ? "Yalnız diplomasi" : "Hükümete Yalnız Diplomasi Tavsiye Et", desc: "Askeri müdahale ve ambargo riskine girmeden sadece BM ve NATO diplomasisiyle yetin.", hint: "ABD +6, Ekonomi +4 | Halk -15, Ordu -10, Ecevitçiler -10!", apply: () => etki(-15, -10, 3, -10, -3, 0, -5, { foreign: { usa: 6, eu: 4 }, economy: 4, msg: "Askeri müdahaleden kaçınılması hem halkta hem TSK'da büyük öfke fırtınası kopardı!" }) }
+        ]
+      },
+      erken_secim_kumari: {
+        tag: "1974 SONBAHAR • ERKEN SEÇİM KUMARI",
+        title: "Erken Seçim Kumarı",
+        body: inGov
+          ? "Kıbrıs rüzgârı arkanda ama koalisyonda gerilim arttı! İstifa edip erken seçimi zorlamak ve tek başına iktidara yürümek mi, yoksa hükümette kalmak mı?"
+          : "Kıbrıs sonrası kamuoyu rüzgârı yüksek; Meclis'te erken seçim baskısı mı kuracaksın yoksa istikrarı mı koruyacaksın?",
+        choices: [
+          { title: inGov ? "İstifa et (Erken Seçimi Zorla)" : "Sert Erken Seçim Kampanyası Başlat", desc: "Kıbrıs rüzgârıyla sandığı zorla — ancak sağ partiler seçimi bloke edip cephe kurabilir!", hint: "⚠️ Gerginlik +10, Örgüt -5, Halk -5 (İktidardaysan muhalefete düşersin!)", apply: () => etki(-5, 0, 10, 0, 0, 0, -5, inGov ? { leaveGovernment: true, msg: "Hükümetten istifa edildi! Ancak sağ partiler erken seçimi engelleyip Milliyetçi Cephe hazırlığına başladı!" } : { msg: "Erken seçim baskısı Meclis'te sert kutuplaşma yarattı." }) },
+          { title: inGov ? "Hükümette kal" : "Mevcut Meclis'te İstikrarlı Muhalefette Kal", desc: "Kumar oynama; iktidar gücünü elinde tutup ekonomiyi ve dış politikayı yönetmeye devam et!", hint: "Gerginlik -3, İktidar korunur (hafif yıpranma -3)", apply: () => etki(-3, 0, -3, -3, -3, -3, 0, { msg: "Hükümette kalma kararı siyasi boşluğu önledi; istikrarlı yönetim sürdü." }) }
         ]
       },
 
-      // Turn 28: 1975 Yaz — ABD AMBARGOSU & PETROL ŞOKU
-      28: {
-        tag: "1975 • PETROL ŞOKU VE ABD AMBARGOSU",
-        title: "Petrol Fiyatları 4 Katına Çıktı, ABD Silah Ambargosu Başladı!",
-        body: "Küresel petrol krizi ile ABD ambargosu Türkiye'nin döviz rezervlerini hızla eritiyor. Sanayide enerji kesintileri ve enflasyon baskısı büyüyor.",
+      // --- 1975 ---
+      milliyetci_cephe: {
+        tag: "🌍 1975 • ABD AMBARGOSU & 1. MİLLİYETÇİ CEPHE",
+        title: "Milliyetçi Cephe",
+        body: "Şubat 1975'te ABD Kongresi Kıbrıs ve haşhaş yüzünden silah ambargosu başlattı; içeride ise AP, MSP, MHP ve CGP '1. Milliyetçi Cephe' (MC) bloğunda birleşti!",
         choices: [
-          {
-            title: "Avrupa & Dünya Bankası ile Acil Kredi Köprüsü Kur",
-            desc: "Washington dışındaki finans merkezleriyle anlaşarak üretimi ve yakıt ithalatını kurtar.",
-            hint: "Ekonomi +++, Enflasyon --",
-            apply: () => ({
-              economy: 11,
-              inflation: -5,
-              coupRisk: -3,
-              msg: "Avrupa finans kurumlarıyla yapılan anlaşma sanayinin çarklarını döndürmeyi başardı."
-            })
-          },
-          {
-            title: "ASELSAN & Milli Savunma Sanayii Seferberliği",
-            desc: "Ambargoya karşı kendi teknolojimizi üret; ordunun moralini yükselt.",
-            hint: "TSK Güveni +++, Darbe Riski --, Ekonomi hafif maliyetli",
-            apply: () => ({
-              tskTrust: 10,
-              coupRisk: -6,
-              demoShift: { middle: 3, farmers: 2 },
-              economy: -4,
-              msg: "Yerli savunma sanayii hamlesi hem halkta hem TSK'da gurur kaynağı oldu."
-            })
-          }
+          { title: "Sert muhalefet", desc: "Milliyetçi Cephe'ye karşı meydanlarda ve Meclis'te sert halk muhalefeti yürüt!", hint: "Halk +5, Örgüt +6, Ecevitçiler +5 | Gerginlik +5, AP -6", apply: () => etki(5, 0, 5, 5, 0, 3, 6, { relations: { ap: -6 }, foreign: { usa: -6, eu: 4 }, economy: -3, msg: "Meydanlarda yükselen sert muhalefet CHP örgütünü ateşledi ama kutuplaşma sertleşti." }) },
+          { title: "Ölçülü muhalefet", desc: "Ambargo koşullarında devleti yıpratmayan, sorumlu ve yapıcı bir muhalefet çizgisi izle.", hint: "Ordu +3, Gelenekçiler +4, Gerginlik -2 | Ecevitçiler -4, Sol -4", apply: () => etki(-3, 3, -2, -4, 4, -4, -3, { relations: { ap: 5 }, foreign: { eu: 6 }, economy: 3, msg: "Ölçülü muhalefet gerginliği düşürdü ve Avrupa kredileri için zemin açtı." }) }
+        ]
+      },
+      gerede_saldirisi: {
+        tag: "1975 YAZ • ANADOLU GEZİLERİ",
+        title: "Gerede Saldırısı Sonrası",
+        body: "Bolu Gerede'de Ecevit'in konvoyuna taşlı ve silahlı saldırı düzenlendi; Anadolu gezilerinde güvenlik tehdidi tırmanıyor!",
+        choices: [
+          { title: "Gezilere devam", desc: "“Bizi korkutamazlar!” diyerek Anadolu mitinglerini sürdür!", hint: "Halk +5, Ecevitçiler +6, Örgüt +6 | Gerginlik +3", apply: () => etki(5, 0, 3, 6, 0, 0, 6, { msg: "Tehditlere rağmen süren Anadolu gezileri halkın gönlünde büyük cesaret efsanesi yarattı!" }) },
+          { title: "Programı kıs", desc: "Can güvenliği ve tansiyonu düşürmek için riskli ilçe gezilerini iptal et.", hint: "Gerginlik -2 | Halk -4, Ecevitçiler -4, Örgüt -5", apply: () => etki(-4, 0, -2, -4, 0, 0, -5, { msg: "Programın kısılması gerginliği azalttı ama teşkilatta moral düştü." }) }
         ]
       },
 
-      // Turn 31: 1976 Yaz — EGE SİSMİK-1 & SOKAK GERİLİMİ
-      31: {
-        tag: "1976 • EGE GERİLİMİ VE KAMPÜSLER",
-        title: "Sismik-1 Ege'ye Açıldı; Şehirlerde Silahlı Çatışmalar Tırmanıyor",
-        body: "Ege'de kıta sahanlığı gerilimi sürerken içeride üniversiteler ve mahallelerde silahlı çatışmalar günlük hale gelmeye başladı.",
+      // --- 1976 ---
+      demokratik_sol_76: {
+        tag: "1976 • 23. KURULTAY & EGE SİSMİK-1",
+        title: "Demokratik Sol",
+        body: "Ege'de Sismik-1 gerilimi sürerken 23. Kurultay toplandı! Parti programına resmen 'Demokratik Sol' tanımı ve yeni ilkeler eklenecek mi?",
         choices: [
-          {
-            title: "Partiler Üstü 'Emniyet & Yargı Tarafsızlığı' Yasası Sun",
-            desc: "Polis ve yargıdaki kamplaşmayı bitirecek acil güvenlik reformunu Meclis'e getir.",
-            hint: "Sokak Şiddeti ---, Darbe Riski --, AP İlişkisi +",
-            apply: () => ({
-              violence: -11,
-              coupRisk: -6,
-              relations: { ap: 7, center: 6 },
-              tskTrust: 5,
-              msg: "Tarafsız güvenlik reformu sokaktaki silahlı gruplara karşı devlet otoritesini yeniden kurdu."
-            })
-          },
-          {
-            title: "Köykent ve Sosyal Konut Büyük Atılımını İlan Et",
-            desc: "1977 seçimlerine giderken halkın geçim derdine dev bir kalkınma vizyonuyla yanıt ver.",
-            hint: "Köylü & İşçi Oyu +++, Parti Morali +",
-            apply: () => ({
-              demoShift: { farmers: 5, workers: 4, middle: 2 },
-              dissent: -6,
-              economy: 2,
-              msg: "Yeni kalkınma programı Anadolu'da büyük heyecan yarattı!"
-            })
-          }
+          { title: "Demokratik solu programa yaz", desc: "Özgürlükçü, halkçı Demokratik Sol ideolojisini CHP'nin resmi programı yap!", hint: "Ecevitçiler +8, Sol +4, Halk +3, Örgüt +3 | Gelenekçiler -5, Ordu -2", apply: () => etki(3, -2, 0, 8, -5, 4, 3, { foreign: { eu: 4 }, msg: "Demokratik Sol resmen CHP programına girdi; çağdaş sosyal demokrat kimlik tamamlandı." }) },
+          { title: "Altı Ok dışına çıkma", desc: "Klasik Kemalizm ve Altı Ok çerçevesinin dışına yeni kavram ekleme.", hint: "Gelenekçiler +8, Ordu +3 | Ecevitçiler -5, Sol -5", apply: () => etki(-2, 3, 0, -5, 8, -5, 0, { msg: "Klasik Altı Ok vurgusu gelenekçileri ve orduyu rahatlattı." }) }
+        ]
+      },
+      sosyalist_enternasyonal: {
+        tag: "🌍 1976 SONBAHAR • ULUSLARARASI SOSYAL DEMOKRASİ",
+        title: "Sosyalist Enternasyonal",
+        body: "Willy Brandt ve Olof Palme gibi Avrupa liderlerinin öncülüğündeki Sosyalist Enternasyonal'e CHP'nin üyeliği gündemde!",
+        choices: [
+          { title: "Üyeliğe yönel", desc: "Avrupa sosyal demokratlarıyla tam dayanışma kur ve Sosyalist Enternasyonal'e katıl!", hint: "AB +10, Sol +6, Ecevitçiler +4 | Gelenekçiler -4, Ordu -3", apply: () => etki(0, -3, 0, 4, -4, 6, 0, { foreign: { eu: 10 }, msg: "CHP Sosyalist Enternasyonal'e katıldı! Avrupa ile demokratik bağlar çok güçlendi (AB +10)." }) },
+          { title: "Uzak dur", desc: "“CHP hiçbir uluslararası ideolojik merkeze bağlı değildir” diyerek üyeliği reddet.", hint: "Gelenekçiler +4, Ordu +2 | Sol -5, AB -5", apply: () => etki(0, 2, 0, -2, 4, -5, 0, { foreign: { eu: -5 }, msg: "Milli bağımsızlık vurgusu gelenekçileri memnun etti ama Avrupa'yla bağlar zayıfladı." }) }
         ]
       },
 
-      // Turn 33: 1977 İlkbahar — KANLI 1 MAYIS
-      33: {
-        tag: "1 MAYIS 1977 • TAKSİM",
-        title: "Kanlı 1 Mayıs: Taksim'de 34 Yurttaş Hayatını Kaybetti!",
-        body: "Seçime haftalar kala Taksim Meydanı kana bulandı. Ülke şokta; 'karanlık odaklar seçimi provoke ediyor' uyarısı yapılıyor.",
+      // --- 1977 ---
+      bir_mayis_77: {
+        tag: "1 MAYIS 1977 • KANLI 1 MAYIS",
+        title: "1 Mayıs",
+        body: "Taksim Meydanı kana bulandı! 34 yurttaş hayatını kaybetti; karanlık odaklar ve Kontrgerilla tartışması ülkeyi sarsıyor.",
         choices: [
-          {
-            title: "Cumhurbaşkanı ve Demirel ile Acil Seçim Güvenliği Zirvesi",
-            desc: "Tahriklere kapılma; tüm liderlerle ortak emniyet ve hukuk soruşturması başlat.",
-            hint: "Sokak Şiddeti ---, Darbe Riski ---, AP İlişkisi ++",
-            apply: () => ({
-              violence: -10,
-              coupRisk: -8,
-              relations: { ap: 9 },
-              demoShift: { middle: 3 },
-              msg: "Siyasi liderlerin ortak sağduyu zirvesi büyük bir iç çatışma provokasyonunu boşa çıkardı!"
-            })
-          },
-          {
-            title: "“Korkmuyoruz!” — İstanbul ve İzmir'de Dev Demokrasi Mitingleri",
-            desc: "Tehditlere meydan okuyarak sandık öncesi halkı meydanlarda kenetle.",
-            hint: "Dev oy artışı (İşçi/Köylü/Gençlik +++), ancak Sokak Şiddeti +",
-            apply: () => ({
-              demoShift: { workers: 6, farmers: 4, youth: 6 },
-              violence: 6,
-              coupRisk: 3,
-              msg: "Meydanlar yüz binlerle dolup taştı! Seçim öncesi muazzam bir rüzgâr yakalandı."
-            })
-          }
+          { title: "Sorumluları sor, işçiyle dur", desc: "Karanlık provokasyonun hesabını sor ve emekçilerin yanında kararlılıkla dur!", hint: "Sol +8, Halk +5, Ecevitçiler +3, Örgüt +3 | Ordu -3", apply: () => etki(5, -3, 0, 3, 0, 8, 3, { msg: "CHP'nin karanlık odakların üzerine giden duruşu emekçi kamuoyunda büyük karşılık buldu." }) },
+          { title: "Sol gruplarla araya mesafe koy", desc: "Aşırı sol grupların çatışmasından uzak durup devlet güvenliğini öne çıkar.", hint: "Gelenekçiler +4, Ordu +2 | Sol -8, Halk -2", apply: () => etki(-2, 2, 0, 0, 4, -8, 0, { msg: "Mesafeli tavır devlet çevrelerini yatıştırdı ama işçi ve gençlik kesimi tepki gösterdi." }) }
         ]
       },
-
-      // Turn 34: 1977 Yaz (Haziran) — 1977 GENEL SEÇİMLERİ!
-      34: {
-        isElection: true,
-        electionYear: 1977,
-        tag: "5 HAZİRAN 1977 GENEL SEÇİMLERİ",
-        title: "Tarihi Sandık: 1977 Genel Seçimleri!",
-        body: "1970'lerin en büyük seçimi! 226 sandalye eşiği ve Türkiye'nin 1980'e kiminle yürüyeceği bugün belli oluyor."
+      umudumuz_ecevit: {
+        tag: "3 HAZİRAN 1977 • TAKSİM SUİKAST UYARISI",
+        title: "Umudumuz Ecevit",
+        body: "5 Haziran 1977 seçimine 2 gün kala Taksim'deki dev final mitingi öncesi Başbakan Demirel bile 'Sheraton Oteli'nden suikast ihbarı var' diyerek uyardı!",
+        choices: [
+          { title: "Meydana çık!", desc: "“Halkıma verdiğim sözden dönmem!” diyerek yüz binlerin beklediği Taksim kürsüsüne çık!", hint: "Halk +12, Ecevitçiler +10, Örgüt +10, Gelenekçiler +3!", apply: () => etki(12, 0, 0, 10, 3, 3, 10, { msg: "TARİHİ MİTİNG! Yüz binler Taksim'de 'Umudumuz Ecevit!' diye haykırdı — seçim rüzgârı zirvede!" }) },
+          { title: "Mitingi iptal et", desc: "Can güvenliği ve provokasyon riskine karşı final mitingini iptal et.", hint: "Gerginlik -3 | Halk -10, Ecevitçiler -8, Örgüt -6", apply: () => etki(-10, 0, -3, -8, 0, 0, -6, { msg: "Mitingin iptali güvenliği sağladı ama sandık öncesi tüm coşkuyu söndürdü." }) }
+        ]
       },
-
-      // Turn 36: 1978 İlkbahar — 70 SENTE MUHTAÇLIK & GÜNEŞ MOTEL
-      36: {
-        tag: "1978 • DÖVİZ DARBOĞAZI VE MECLİS",
-        title: "“70 Sente Muhtaçlık!” Kuyruklar, Karaborsa ve Hükümet Sınavı",
+      gunes_motel: {
+        tag: "1977 KIŞ • 11'LER PAZARLIĞI",
+        title: "Güneş Motel",
         body: s.govStatus === "single"
-          ? "Tek başına iktidardasın ama döviz kasası alarm veriyor! Petrol, margarin ve tüpgaz kuyrukları halkı bunaltmaya başladı."
-          : "Ülke ağır bir döviz darboğazında. AP'den ayrılmaya hazır 11 bağımsız milletvekili bakanlık karşılığı CHP hükümetine destek öneriyor ('Güneş Motel' ikilemi).",
+          ? "Tek başına iktidardasın ama döviz kasası boşaldı ve Meclis'te AP sert muhalefet yapıyor. Bazı bağımsız vekiller bakanlık karşılığı kadroya katılmak istiyor."
+          : "Meclis bıçak sırtı! AP'den ayrılmaya hazır 11 milletvekili bakanlık karşılığı CHP hükümetine destek teklif ediyor ('Güneş Motel' pazarlığı).",
         choices: [
-          {
-            title: s.govStatus === "single"
-              ? "Acil IMF & Avrupa Döviz Anlaşması + Karaborsa Operasyonu"
-              : "11 Bağımsızla Hükümet Kur (Güneş Motel Hamlesi)",
-            desc: s.govStatus === "single"
-              ? "Kuyrukları derhal bitirmek için acil finansman ve üretim reformu başlat."
-              : "Etik eleştirilere rağmen hükümeti devral ve ipleri eline al!",
-            hint: s.govStatus === "single"
-              ? "Ekonomi +++, Enflasyon --, Darbe Riski -"
-              : "İktidara geçersin! Ancak AP İlişkisi ciddi düşer ve parti gerilimi artar.",
-            apply: () => s.govStatus === "single"
-              ? { economy: 13, inflation: -8, coupRisk: -5, msg: "Acil döviz akışı sağlandı, kuyruklar hızla erimeye başladı!" }
-              : { forceCoalition: "gunes_motel", relations: { ap: -14 }, dissent: 8, coupRisk: 3, msg: "11 bağımsız vekilin desteğiyle CHP hükümeti güvenoyu aldı; ancak Demirel ile ipler gerildi." }
-          },
-          {
-            title: "Demirel'e 'Ulusal Kurtuluş / Büyük Koalisyon' Teklif Et",
-            desc: "Ekonomi ve terörü birlikte aşmak için tarihi CHP–AP uzlaşması öner.",
-            hint: s.relations.ap >= 48
-              ? "AP İLİŞKİSİ YETERLİ! Büyük Koalisyon kurulur ve Darbe Riski çakılır!"
-              : "AP ile ilişki henüz 48'in altında; yine de gerilimi azaltır.",
-            apply: () => s.relations.ap >= 48
-              ? { forceCoalition: "grand", economy: 9, violence: -8, coupRisk: -12, relations: { ap: 10 }, msg: "TARİHİ ANLAŞMA! CHP ve AP, Türkiye'yi buhrandan çıkarmak için Büyük Koalisyon kurdu!" }
-              : { relations: { ap: 8 }, economy: 4, coupRisk: -4, msg: "Büyük Koalisyon gerçekleşmedi ama ekonomik acil tedbirlerde ortak komisyon kuruldu." }
-          }
+          { title: "Anlaş (11'lerle Hükümeti Kur / Güçlendir)", desc: "Etik eleştirileri göze al, 11 bağımsız vekille Meclis çoğunluğunu ve Başbakanlığı al!", hint: "İktidara geçersin! Ecevitçiler +3 | Halk -4, Gelenekçiler -5, Sol -4, AP -14", apply: () => etki(-4, 0, 0, 3, -5, -4, -3, s.govStatus === "opposition" ? { forceCoalition: "gunes_motel", relations: { ap: -14 }, msg: "Güneş Motel anlaşmasıyla CHP hükümeti kuruldu! Ancak AP ile köprüler koptu ve etik eleştiriler başladı." } : { relations: { ap: -10 }, msg: "Bağımsız vekillerle Meclis çoğunluğu takviye edildi ama siyasi etik eleştirileri arttı." }) },
+          { title: "Reddet", desc: "“Bakanlık pazarlığıyla iktidar kurulmaz!” diyerek 11'lerin teklifini reddet.", hint: "Halk +4, Sol +4, Gelenekçiler +3 | Gerginlik +6 (Koalisyon krizi sürer)", apply: () => etki(4, 0, 6, -3, 3, 4, 0, { msg: "İlkeli ret duruşu kamuoyunda saygı gördü ama Meclis'teki hükümet krizi derinleşti." }) }
         ]
       },
 
-      // Turn 38: 1978 Kış (Aralık) — KAHRAMANMARAŞ OLAYLARI
-      38: {
+      // --- 1978 ---
+      onalti_mart_78: {
+        tag: "16 MART 1978 • İSTANBUL ÜNİVERSİTESİ",
+        title: "16 Mart",
+        body: "İstanbul Üniversitesi çıkışında solcu öğrencilerin üzerine bombalı ve silahlı saldırı düzenlendi; 7 öğrenci hayatını kaybetti!",
+        choices: [
+          { title: inGov ? "Güvenlik kadrolarını yenile" : "Hükümete Güvenlik Kadrolarını Yenilemesini Tavsiye Et", desc: "Emniyet içindeki ihmallerin üzerine git, tarafsız ve etkin güvenlik kadroları kur!", hint: "Gerginlik -5, Sol +5, Halk +3 | Ordu -2", apply: () => etki(3, -2, inGov ? -5 : -3, 0, 0, 5, 0, { msg: inGov ? "Emniyetteki köklü yenilenme kampüslerdeki katliam şebekelerine darbe vurdu." : "CHP'nin emniyet yenileme çağrısı kamuoyunda geniş destek buldu." }) },
+          { title: "Sert beyanla yetin", desc: "Kınama açıklaması yap ama emniyet kadrolarında köklü değişikliğe gitme.", hint: "Gerginlik +6, Halk -5, Sol -6, Örgüt -3", apply: () => etki(-5, 0, 6, -3, 0, -6, -3, { msg: "Somut adım atılmaması sokak şiddetini ve öğrencilerin öfkesini büyüttü." }) }
+        ]
+      },
+      silah_ambargosu_78: {
+        tag: "🌍 1978 YAZ • ABD SİLAH AMBARGOSU PAZARLIĞI",
+        title: "Silah Ambargosu",
+        body: "ABD Başkanı Jimmy Carter, 1975'ten beri süren silah ambargosunu kaldırmak için Kongre'de oylama hazırlıyor; karşılığında üslerin açılması ve Kıbrıs'ta esneklik istiyor.",
+        choices: [
+          { title: inGov ? "Diplomasiyle kaldırt" : "Hükümete Diplomasiyle Ambargoyu Kaldırtmasını Tavsiye Et", desc: "Washington ve NATO ile yapıcı diplomasi kurarak silah ambargosunun tamamen kalkmasını sağla!", hint: "Ordu +8, ABD +12, Ekonomi +6, Halk +3 | Sol -3", apply: () => etki(3, 8, 0, 3, 2, -3, 0, { foreign: { usa: 12, eu: 4 }, economy: inGov ? 7 : 4, msg: "ABD silah ambargosu kalktı! TSK'nın yedek parça krizi çözüldü ve ekonomiye nefes geldi (ABD +12)." }) },
+          { title: inGov ? "Üsler üzerinden restleş" : "Hükümete ABD Üsleri Üzerinden Restleşmeyi Öner", desc: "Hiçbir taviz vermeden ABD tesislerinin statüsü üzerinden sert pazarlık yap!", hint: "Sol +6, Halk +3, ABD -12, SSCB +6 | Ordu -6, Gerginlik +2", apply: () => etki(3, -6, 2, 0, -3, 6, 0, { foreign: { usa: -12, ussr: 6 }, economy: -4, msg: "Sert restleşme anti-emperyalist tabanı coşturdu ama TSK'nın savunma ihtiyacı sıkıştı." }) }
+        ]
+      },
+      maras_78: {
         tag: "ARALIK 1978 • KAHRAMANMARAŞ",
-        title: "Kahramanmaraş'ta Büyük Acı! Sıkıyönetim Baskısı Kapıda",
-        body: "Aralık 1978'de Kahramanmaraş'ta korkunç toplumsal saldırılar patlak verdi. Komuta kademesi derhal 13 ilde sıkıyönetim talep ediyor.",
+        title: "Maraş",
+        body: "Kahramanmaraş'ta Alevilere yönelik korkunç bir katliam patlak verdi; 100'den fazla yurttaş öldü! Komuta kademesi derhal 13 ilde sıkıyönetim talep ediyor.",
         choices: [
-          {
-            title: "Sivil ve Meclis Denetimli Sıkıyönetim + Ulusal Barış Seferberliği",
-            desc: "Şiddeti durdurmak için sıkıyönetimi kabul et ama yetkiyi TBMM denetiminde tut.",
-            hint: "Sokak Şiddeti ---, TSK Güveni ++, Darbe Riski --",
-            apply: () => ({
-              violence: -13,
-              tskTrust: 8,
-              coupRisk: -6,
-              dissent: 3,
-              msg: "Meclis denetimli sıkıyönetim olayların yayılmasını önledi ve ordu-hükümet krizini engelledi."
-            })
-          },
-          {
-            title: "Sıkıyönetimi Reddet, Sivil Emniyet Gücüyle Müdahale Et",
-            desc: "Askeri yönetime kapı aralamamak için sivil jandarma ve polisle kontrol kurmaya çalış.",
-            hint: "Parti tabanı memnun ama TSK sertleşir & Darbe Riski ciddi artar!",
-            apply: () => ({
-              dissent: -5,
-              demoShift: { youth: 4 },
-              tskTrust: -11,
-              violence: 7,
-              coupRisk: 11,
-              msg: "Demokratik ilke korundu fakat Genelkurmay'da sivil siyasete karşı öfke tehlikeli boyuta çıktı!"
-            })
-          }
+          { title: inGov ? "Sıkıyönetim ilan et" : "Meclis'te Sıkıyönetim Tezkeresine Şartlı Destek Ver", desc: "Olayların tüm Anadolu'ya sıçramasını durdurmak için 13 ilde sıkıyönetimi kabul et.", hint: "Ordu +10, Gerginlik -5, Gelenekçiler +3 | Sol -10, Halk -5, Örgüt -5", apply: () => etki(-5, 10, -5, -3, 3, -10, -5, { msg: "13 ilde sıkıyönetim ilan edildi; kan durdu ama ordunun siyaset üzerindeki ağırlığı büyüdü." }) },
+          { title: inGov ? "Sivil yönetimde ısrar et" : "Sıkıyönetime Hayır De — Sivil Yönetimde Israr Et", desc: "Askeri sıkıyönetime kapı aralamadan sivil polis ve jandarmayla müdahale edilmesini savun.", hint: "Sol +5 | Ordu -10, Gerginlik +10, Halk -8 (Darbe riski fırlar!)", apply: () => etki(-8, -10, 10, 0, -3, 5, 0, { msg: "Sivil yönetimde ısrar komuta kademesini çok öfkelendirdi ve sokaktaki yangın hızla büyüdü!" }) }
         ]
       },
 
-      // Turn 39: 1979 İlkbahar — ABDİ İPEKÇİ & İRAN DEVRİMİ
-      39: {
-        tag: "1979 • SUİKAST VE 2. PETROL ŞOKU",
-        title: "Abdi İpekçi Katledildi; İran Devrimi Sonrası Gözler Türkiye'de",
-        body: "Ilımlı basının sembolü Abdi İpekçi suikasta uğradı. İran'da Şah devrildi ve 2. Petrol Şoku patladı; Batı dünyası Türkiye'nin istikrarı için alarmda.",
+      // --- 1979 ---
+      iran_devrimi_79: {
+        tag: "🌍 ŞUBAT 1979 • İRAN İSLAM DEVRİMİ & ABDİ İPEKÇİ",
+        title: "İran İslam Devrimi, 2. Petrol Şoku ve Abdi İpekçi Suikastı",
+        body: "İran'da Şah devrildi, Humeyni Tahran'a döndü! ABD Ortadoğu'daki en büyük müttefikini kaybederken 2. Petrol Şoku patladı ve aynı hafta Abdi İpekçi katledildi. Batı liderleri Guadeloupe Zirvesi'nde Türkiye için acil istikrar paketi görüşüyor!",
         choices: [
-          {
-            title: "Teröre Karşı Özel Savcılık & İstihbarat Reformu",
-            desc: "Suikast şebekelerinin üzerine partiler üstü hukuk gücüyle git.",
-            hint: "Sokak Şiddeti ---, Darbe Riski --, Orta Sınıf +",
-            apply: () => ({
-              violence: -11,
-              coupRisk: -6,
-              tskTrust: 4,
-              demoShift: { middle: 4 },
-              msg: "Özel soruşturma birimleri tetikçi ağlarını çökertmeye başladı; toplum yeniden umutlandı."
-            })
-          },
-          {
-            title: "OECD & NATO 'Türkiye İstikrar Paketi'ni İmzala",
-            desc: "İran sonrası artan jeopolitik önemi kullanıp dev bir döviz ve yakıt paketi al.",
-            hint: "Ekonomi +++, Enflasyon ---, Darbe Riski -",
-            apply: () => ({
-              economy: 13,
-              inflation: -8,
-              coupRisk: -5,
-              tskTrust: 3,
-              msg: "OECD istikrar kredisi kasayı rahatlattı; yakıt ve temel gıda krizi sona erdi!"
-            })
-          }
+          { title: inGov ? "Guadeloupe & OECD İstikrar Kredisini İmzala" : "Hükümete OECD İstikrar Paketini Müzakere Etmesini Tavsiye Et", desc: "İran devrimi sonrası artan jeopolitik önemi kullanıp acil döviz ve petrol finansmanı sağla!", hint: "AB +10, ABD +8, Ekonomi +11, Enflasyon -6, Darbe -4", apply: () => ({ economy: inGov ? 11 : 7, inflation: inGov ? -6 : -3, foreign: { eu: 10, usa: 8 }, coupRisk: -4, tskTrust: 3, msg: "İran sonrası stratejik ağırlığımızla OECD'den acil döviz ve petrol paketi sağlandı!" }) },
+          { title: inGov ? "Laik Cumhuriyet & Özel Savcılık Reformu Başlat" : "Hükümete Özel Savcılık ve Laik Cumhuriyet Güvencesi Tavsiye Et", desc: "Suikast şebekelerinin üzerine git ve İran sonrası yükselen rejim kaygılarını sivil hukukla yatıştır.", hint: "Sokak Şiddeti -9, TSK +5, Darbe -4 | 2. Petrol Şoku (-4 Ekonomi)", apply: () => ({ violence: inGov ? -9 : -6, tskTrust: 5, coupRisk: -4, economy: -4, inflation: 5, demoShift: { middle: 1.5 }, msg: "Özel soruşturma birimleri tetikçi ağlarına darbe vurdu; laik demokratik duruş orduyu rahatlattı." }) }
+        ]
+      },
+      kuyruklar_79: {
+        tag: "1979 İLKBAHAR • 70 SENTE MUHTAÇLIK",
+        title: "Kuyruklar",
+        body: "Kasa tamtakır! Döviz yok, benzin, tüpgaz, margarin ve ampul bulunamıyor; vatandaş saatlerce kuyrukta bekliyor. IMF ağır şartlarla masada!",
+        choices: [
+          { title: inGov ? "IMF ile sınırlı uzlaşma" : "Hükümete IMF ile Sınırlı ve Sosyal Korumalı Uzlaşma Tavsiye Et", desc: "Döviz akışını açmak ve kuyrukları bitirmek için IMF ile kısmi devalüasyon anlaşması yap.", hint: "Ekonomi +9, Enflasyon -5 | Halk -10, Sol -6, Ecevitçiler -5, Örgüt -5", apply: () => etki(-10, 0, 3, -5, 0, -6, -5, { economy: inGov ? 9 : 5, inflation: -5, foreign: { usa: 5, eu: 5 }, msg: "Acı reçete piyasaya döviz soktu ama hayat pahalılığı seçmeni çok yordu." }) },
+          { title: inGov ? "IMF’yi reddet" : "Hükümete IMF Dayatmalarını Reddetmesini Tavsiye Et", desc: "“Bağımsız ekonomi politikamızdan vazgeçmeyiz!” diyerek IMF şartlarına hayır de.", hint: "Sol +6 | Halk -12, Ordu -3, Ekonomi -6, ABD -6", apply: () => etki(-12, -3, 3, -3, -3, 6, -3, { economy: -6, inflation: 6, foreign: { usa: -6, eu: -4 }, msg: "IMF'nin reddi sol kanadı sevindirdi ama döviz kıtlığı ve kuyruklar dayanılmaz hale geldi!" }) }
+        ]
+      },
+      parti_ici_muhalefet_79: {
+        tag: "1979 YAZ • PARTİ İÇİ BUNALIM",
+        title: "Parti İçi Muhalefet",
+        body: "Deniz Baykal ve arkadaşları (Hizipçiler / Yeni Sol) ekonomik bunalım ve kadro tercihleri nedeniyle parti yönetimini sertçe eleştiriyor!",
+        choices: [
+          { title: "Genel merkez ağırlığını koy", desc: "Parti içi disiplini sertleştir ve eleştirileri bastır.", hint: "Örgüt -8, Ecevitçiler -3, Gelenekçiler -3, Sol -3 (Kısa vadede kontrol)", apply: () => etki(0, 0, 0, -3, -3, -3, -8, { dissent: 6, msg: "Genel merkez ağırlığını koydu ama il örgütlerinde ve grupta küskünlük büyüdü." }) },
+          { title: "Yönetimi paylaş", desc: "Baykal ve muhalif kadrolara Parti Meclisi'nde ve bakanlıklarda söz hakkı tanı.", hint: "Örgüt +6, Gelenekçiler +5, Sol +3, İç Gerilim -8 | Ecevitçiler -6", apply: () => etki(0, 0, 0, -6, 5, 3, 6, { dissent: -8, msg: "Yönetimin paylaşılması parti içi kopuşu durdurdu ve örgütü yeniden canlandırdı." }) }
+        ]
+      },
+      ara_secim_yenilgisi_79: {
+        tag: "14 EKİM 1979 • SENATO ARA SEÇİMLERİ",
+        title: "Ara Seçim Yenilgisi",
+        body: "14 Ekim 1979 Senato ara seçimleri ağır bir fatura kesti! Kuyruklar ve şiddet nedeniyle AP 5 milletvekilliğinin tamamını kazandı.",
+        choices: [
+          { title: inGov ? "İstifa et, muhalefete geç" : "Sorumluluğu Üstlen, Örgütü Yeni Seçime Hazırla", desc: inGov ? "Halkın mesajını al; hükümetten çekilip muhalefette toparlan." : "Ara seçim dersini çıkarıp parti içinde yenilenmeye git.", hint: "Sol +3 | Ecevitçiler -5, Örgüt -3 (İktidardaysan muhalefete geçersin)", apply: () => etki(0, 0, 0, -5, 0, 3, -3, inGov ? { leaveGovernment: true, msg: "Hükümetten istifa edildi; Demirel azınlık hükümeti kurmaya hazırlanıyor." } : { msg: "CHP ara seçim muhasebesiyle tabanı toparlamaya yöneldi." }) },
+          { title: inGov ? "Hükümette diren" : "Hükümeti Sertçe Sıkıştır ve Erken Seçim İste", desc: "Geri adım atma; Meclis'te güvenoyu mücadelesiyle ipleri elinde tutmaya devam et!", hint: "İktidarda kalırsın ama Halk -8, Ordu -5, Gerginlik +8, Örgüt -6!", apply: () => etki(-8, -5, 8, -8, 0, -3, -6, { msg: "İktidarda direnme kararı siyaseti daha da gerdi ve yıpranmayı artırdı!" }) }
+        ]
+      },
+      afganistan_79: {
+        tag: "🌍 ARALIK 1979 • SOVYETLERİN AFGANİSTAN İŞGALİ",
+        title: "Sovyet Ordusu Afganistan'ı İşgal Etti!",
+        body: "İran devriminin hemen ardından Kızıl Ordu Afganistan'ı işgal etti! Soğuk Savaş yeniden alevlendi; ABD ve NATO güney kanadındaki Türkiye için 'ne pahasına olursa olsun istikrar' baskısını zirveye çıkardı.",
+        choices: [
+          { title: inGov ? "NATO Dayanışması & Sınır Güvenliği Tedbirleri Al" : "Hükümete NATO Koordinasyonu ve Sınır Güvenliği Tavsiye Et", desc: "İşgali kına, TSK ve NATO ile yakın eşgüdüm içinde sorumlu devlet duruşu göster.", hint: "ABD +10, SSCB -12, AB +4, TSK +6, Darbe -4", apply: () => ({ tskTrust: 6, coupRisk: -4, foreign: { usa: 10, ussr: -12, eu: 4 }, msg: "Afganistan işgaline karşı net duruş NATO ve Genelkurmay nezdinde güven tazeledi." }) },
+          { title: "“Soğuk Savaş Cepheleşmesine Sürüklenmeyelim!” — Tarafsız Barış Çağrısı", desc: "Bölgede barışı savun, Türkiye'nin ABD'nin ileri karakolu olmasına karşı çık.", hint: "SSCB +5, ABD -8, Gençlik + | TSK -4, Darbe +3", apply: () => ({ foreign: { ussr: 5, usa: -8 }, demoShift: { youth: 2 }, tskTrust: -4, coupRisk: 3, msg: "Bağımsızlıkçı çıkış gençlikten alkış aldı ama Washington ve komuta kademesi endişelendi." }) }
         ]
       },
 
-      // Turn 41: 1980 İlkbahar (Ocak) — 2 OCAK UYARI MEKTUBU & 24 OCAK KARARLARI
-      41: {
-        tag: "OCAK 1980 • UYARI MEKTUBU & 24 OCAK",
-        title: "Kenan Evren'in Uyarı Mektubu ve 24 Ocak Ekonomik Paketi!",
-        body: "Genelkurmay Başkanı Kenan Evren Cumhurbaşkanı'na 'partiler birleşip terörü ve ekonomiyi çözün' uyarısı verdi! Aynı hafta 24 Ocak serbest piyasa kararları Meclis gündeminde.",
+      // --- 1980 ---
+      yirmidort_ocak_80: {
+        tag: "OCAK 1980 • 2 OCAK UYARI MEKTUBU & 24 OCAK KARARLARI",
+        title: "24 Ocak",
+        body: "Genelkurmay Başkanı Kenan Evren 'partiler birleşin' uyarı mektubu verdi! Aynı ay Turgut Özal'ın hazırladığı sert serbest piyasa paketi (24 Ocak Kararları) kıtlığı bitirmek için Meclis gündeminde.",
         choices: [
-          {
-            title: "Uyarıyı Sivil İradeyle Karşıla: Acil Terör & Ekonomi Mutabakatı!",
-            desc: "Demirel'le ortak masa kur, 24 Ocak'ı sosyal koruma ekleyerek geçir ve terör yasalarını çıkar!",
-            hint: "12 Eylül'ü durdurmak için en kapsamlı hamle: Darbe Riski ---, Ekonomi ++, Şiddet --",
-            apply: () => ({
-              coupRisk: -13,
-              economy: 11,
-              inflation: -7,
-              violence: -8,
-              relations: { ap: 10 },
-              tskTrust: 7,
-              msg: "Sivil siyasetin hızlı ve ortak cevabı hem piyasaları düzeltti hem de ordunun müdahale gerekçesini zayıflattı!"
-            })
-          },
-          {
-            title: "Mektubu Sertçe Reddet, 24 Ocak'a Karşı Meydanlara İn",
-            desc: "Ordunun uyarısına ve serbest piyasa paketine karşı sert muhalefet yap.",
-            hint: "İşçi/Gençlik oyu ++ ama Darbe Riski tehlikeli biçimde fırlar!",
-            apply: () => ({
-              demoShift: { workers: 5, youth: 6 },
-              tskTrust: -10,
-              economy: -5,
-              coupRisk: 13,
-              msg: "Meydanlarda alkış yükseldi ama Genelkurmay koridorlarında 'Bayrak Harekâtı' dosyası masaya kondu!"
-            })
-          }
+          { title: inGov ? "Pakete Sosyal Devlet Çizgisiyle Karşı Çık (Sıkı Kamu Kontrolü)" : "Pakete karşı çık", desc: "Dar gelirliyi ezen serbest piyasa ve zam paketine karşı emekçi tabanı savun!", hint: "Halk +6, Sol +8, Ecevitçiler +4, Örgüt +4 | Ordu -3, Gerginlik +3, Ekonomi -4", apply: () => etki(6, -3, 3, 4, 0, 8, 4, { economy: -4, msg: "24 Ocak paketine karşı duruş emekçileri kenetledi ama döviz ve kıtlık baskısı sürdü." }) },
+          { title: inGov ? "24 Ocak'ı Sosyal Korumayla Uygula" : "Koşullu destek (Sosyal Koruma Tavsiyesiyle)", desc: "Kuyrukları ve karaborsayı bitirmek için serbest piyasa açılımına dar gelirli koruması şartıyla destek ver.", hint: "Ekonomi +12, Enflasyon -8, Ordu +4, Gerginlik -2 | Halk -8, Sol -12, Örgüt -5", apply: () => etki(-8, 4, -2, -6, 3, -12, -5, { economy: 12, inflation: -8, foreign: { usa: 6, eu: 6 }, msg: "24 Ocak açılımı kuyrukları hızla bitirdi ve piyasaları canlandırdı ama sol tabanda büyük öfke yarattı." }) }
         ]
       },
-
-      // Turn 42: 1980 Yaz Başı — CUMHURBAŞKANLIĞI KİLİDİ (115 TUR KRİZİ!)
-      42: {
-        tag: "1980 • CUMHURBAŞKANLIĞI SEÇİMİ KİLİDİ",
-        title: "TBMM Kilitlendi! Yeni Cumhurbaşkanı Seçilemiyor — Son Eşik!",
-        body: s.relations.ap >= 50
-          ? "Fahri Korutürk'ün süresi doldu. Yıllardır AP ile kurduğun güçlü diyalog sayesinde Demirel ortak bir sivil adayda anlaşmaya hazır! Bu kilidi kırarsan 12 Eylül'ün en büyük bahanesi çökecek!"
-          : "Fahri Korutürk'ün görev süresi bitti. TBMM haftalardır oylama yapıyor ama kilit açılmıyor. Ankara'da darbe saati geri sayıyor!",
+      kosk_tikanmasi_80: {
+        tag: "1980 YAZ BAŞI • 115 TUR KRİZİ",
+        title: "Köşk Tıkanması",
+        body: "Fahri Korutürk'ün süresi doldu ve TBMM aylardır yeni Cumhurbaşkanını seçemiyor! 115 tur geçti; ordu darbe saatini geri sayıyor!",
         choices: [
-          {
-            title: "Partiler Üstü Saygın Sivil Adayda Anlaş ve Kilidi Kır!",
-            desc: "Partizanlığı bırak; anayasal bir ortak adayda Demirel ile el sıkışıp Meclis'i çalıştır!",
-            hint: s.relations.ap >= 46
-              ? "✅ AP İLİŞKİSİ YETERLİ! Cumhurbaşkanı seçilir ve Darbe Riski -18 düşer!"
-              : "Zorlu pazarlık (AP İlişkisi < 46): Yine de büyük uzlaşma adımı atılır (-10 Darbe Riski).",
-            apply: () => s.relations.ap >= 46
-              ? { resolvePresident: true, coupRisk: -14, tskTrust: 7, violence: -6, relations: { ap: 10 }, msg: "TARİHİ KİLİT AÇILDI! TBMM ortak sivil adayı yeni Cumhurbaşkanı seçti — darbenin en büyük bahanesi çöktü!" }
-              : { resolvePresident: s.tskTrust >= 62, coupRisk: -8, relations: { ap: 8 }, violence: -3, msg: "Zorlu pazarlıklarla Meclis krizi büyük ölçüde yumuşatıldı!" }
-          },
-          {
-            title: "Demokrat Bir Emekli Komutanı (Muhsin Batur) Ortak Aday Öner",
-            desc: "TSK'nın kaygılarını tamamen giderecek anayasal bir uzlaşı formülü sun.",
-            hint: "Cumhurbaşkanı seçilir, TSK Güveni +++, Darbe Riski ---",
-            apply: () => ({
-              resolvePresident: true,
-              tskTrust: 12,
-              coupRisk: -15,
-              violence: -5,
-              msg: "Muhsin Batur'un uzlaşıyla Cumhurbaşkanı seçilmesi komuta kademesindeki darbe yanlılarını tamamen etkisizleştirdi!"
-            })
-          },
-          {
-            title: "Geri Adım Atma — Kendi Adayımızda Diret!",
-            desc: "AP ile uzlaşmayı reddet; erken seçim baskısını artır.",
-            hint: "⚠️ ÇOK RİSKLİ: Cumhurbaşkanı seçilemezse 12 Eylül neredeyse kesinleşir!",
-            apply: () => ({
-              coupRisk: 16,
-              tskTrust: -9,
-              demoShift: { youth: 3 },
-              msg: "Meclis 115. turda da kilitli kaldı! Sokaklarda ve kışlalarda büyük fırtına kopmak üzere..."
-            })
-          }
+          { title: "Kendi çizginde diren", desc: "AP'ye ve ordunun baskısına boyun eğme; kendi sivil adayında ve erken seçimde diret!", hint: "⚠️ Ordu -8, Gerginlik +10 (Cumhurbaşkanı seçilmezse 12 Eylül neredeyse kesinleşir!)", apply: () => etki(0, -8, 10, 2, 0, 0, 0, { coupRisk: 10, msg: "Meclis kilitli kaldı! Ankara koridorlarında 'Bayrak Harekâtı' artık yüksek sesle konuşuluyor!" }) },
+          { title: "AP ile ortak aday (Kilidi Kır!)", desc: "Partizanlığı bırak; Demirel ile saygın bir ortak sivil adayda anlaşıp Cumhurbaşkanını seçtir!", hint: s.relations.ap >= 52 ? "✅ AP İLİŞKİSİ YETERLİ (≥52)! Cumhurbaşkanı seçilir, Gerginlik -12, Ordu +5, Darbe Riski çok düşer!" : `⚠️ AP İlişkisi düşük (${s.relations.ap} < 52): Zorlu pazarlık (yine de Gerginlik -8 ve büyük rahatlama!)`, apply: () => etki(3, 5, -12, -5, 4, -6, 0, s.relations.ap >= 52 ? { resolvePresident: true, coupRisk: -12, relations: { ap: 8 }, msg: "TARİHİ KİLİT AÇILDI! TBMM ortak adayı yeni Cumhurbaşkanı seçti — darbenin en büyük bahanesi çöktü!" } : { resolvePresident: s.tskTrust >= 64, coupRisk: -7, relations: { ap: 6 }, msg: "Zorlu pazarlıklarla Meclis tansiyonu düştü ama tam uzlaşma kıl payı sallantıda!" }) }
         ]
       },
-
-      // Turn 43: 1980 Yaz Sonu — SON VİRAJ (12 EYLÜL GECESİ ÖNCESİ)
-      43: {
-        tag: "EYLÜL 1980 • KADER HAFTASI",
-        title: "Çorum, Fatsa, Konya Mitingi... 12 Eylül Gecesi Öncesi Son Hamle!",
-        body: "1980 Eylül ayına girildi. Çorum olayları ve Konya mitingi sonrası tüm gözler TBMM ve Çankaya'da. Demokrasiyi kurtarmak ve 12 Eylül'ü tarihten silmek için son siyasi kararını ver!",
+      corum_ve_fatsa_80: {
+        tag: "1980 YAZ • SON VİRAJ",
+        title: "Çorum ve Fatsa",
+        body: "Çorum'da mezhep şiddeti, Fatsa'da askeri operasyon, ardından Konya'da rejim tartışması yaratan miting... Türkiye 12 Eylül gecesine günler kala bıçak sırtında!",
         choices: [
-          {
-            title: "TBMM'de Tarihi 'Cumhuriyet, Laiklik ve Demokrasi Mutabakatı'!",
-            desc: "Tüm partileri Meclis kürsüsünde topla: Teröre karşı ortak seferberlik ve anayasal düzen yemini!",
-            hint: "Nihai sivil kalkan: Darbe Riski ---, Sokak Şiddeti ---, TSK Güveni ++",
-            apply: () => ({
-              coupRisk: -12,
-              violence: -12,
-              tskTrust: 9,
-              relations: { ap: 8 },
-              msg: "TBMM'de yükselen tarihi birlik tablosu, tüm Türkiye'ye 'devlet ve demokrasi ayakta' mesajı verdi!"
-            })
-          },
-          {
-            title: "Kapsamlı Sivil Emniyet Operasyonu & Acil Ekonomik Rahatlama",
-            desc: "Silahlı gruplara son darbeyi indir ve son anda piyasaları rahatlat.",
-            hint: "Sokak Şiddeti ---, Ekonomi ++, Darbe Riski --",
-            apply: () => ({
-              violence: -14,
-              economy: 8,
-              coupRisk: -10,
-              tskTrust: 6,
-              msg: "Devletin sivil kurumları sahada tam hakimiyet kurdu; son geceye güçlü giriliyor!"
-            })
-          }
+          { title: inGov ? "Sert Güvenlik Operasyonu + Muhalefeti Sorumlu Tut" : "Hükümeti suçla", desc: "Olayların sorumluluğunu rakip kanada yükle ve tabanı mobilize et.", hint: "Sol +6, Halk +2, Ecevitçiler +2 | Ordu -5, Gerginlik +3", apply: () => etki(2, -5, 3, 2, -2, 6, 0, { msg: "Sert suçlamalar tabanı ateşledi ama son düzlükte darbe riskini tehlikeli biçimde büyüttü." }) },
+          { title: "Ulusal mutabakat çağrısı", desc: "TBMM'de tüm partileri laiklik, teröre karşı ortak seferberlik ve anayasal demokrasi mutabakatına çağır!", hint: "Gerginlik -8, Ordu +3, Gelenekçiler +5, Darbe Riski --!", apply: () => etki(0, 3, -8, -2, 5, -4, 0, { coupRisk: -8, relations: { ap: 8 }, msg: "TBMM'de yükselen tarihi ulusal mutabakat çağrısı sivil demokrasiye son anda güçlü bir kalkan ördü!" }) }
+        ]
+      },
+      oniki_eylul_80: {
+        tag: "12 EYLÜL 1980 • SAAT 04:00",
+        title: "12 Eylül",
+        body: "Darbe riski kritik eşiği aştı — tanklar sokakta, TRT'de Milli Güvenlik Konseyi 1 Numaralı Bildirisi okunuyor! Ordu yönetime el koydu. Tarihe geçecek son duruşun ne olacak?",
+        choices: [
+          { title: "Açıkça karşı dur", desc: "Askeri darbeyi reddet, demokrasiye bağlılığını haykır — Hamzakoy / Zincirbozan sürgününü göze al!", hint: "Halk +10, Ecevitçiler +5, Sol +5 | Ordu -20", apply: () => etki(10, -20, 0, 5, -5, 5, -5, { finalStance: "resist", msg: "Tarihe onurlu bir demokratik direniş notu düştün; liderler gözetim altına alındı." }) },
+          { title: "Partiyi korumaya çalış", desc: "Kadro ve teşkilatı koruyabilmek için daha temkinli ve sessiz bir geçiş stratejisi izle.", hint: "Ordu +3, Gelenekçiler +5 | Halk -8, Ecevitçiler -5", apply: () => etki(-8, 3, 0, -5, 5, -5, 0, { finalStance: "protect", msg: "Temkinli tutuma rağmen MGK tüm siyasi partileri kapattı." }) }
         ]
       }
     };
 
-    return map[turn] || null;
+    return events[id] || null;
+  }
+
+  // --------------------------------------------------------------------------
+  // 9. DIŞ POLİTİKA BLOKLARI (ABD, AB/AET, SSCB) & EŞİK KRİZ OLAYLARI
+  // --------------------------------------------------------------------------
+  const FOREIGN_POWERS = [
+    {
+      id: "usa",
+      flag: "🇺🇸",
+      name: "ABD & NATO",
+      dangerThreshold: 78,
+      buffThreshold: 62,
+      buffText: "≥62: NATO savunma desteği (+1 TSK & +1 Ekonomi/dönem)",
+      dangerText: "≥78: Parti Gençlik Kolları ABD güdümüne karşı cephe alır!",
+      lowText: "≤25: ABD ambargo & döviz baskısı (-2 Ekonomi/dönem)",
+      closerLabel: "Yakınlaş (+ABD)",
+      distanceLabel: "Mesafe Koy (-ABD)",
+      closer: () => ({
+        foreign: { usa: 12, ussr: -5 },
+        economy: 3,
+        tskTrust: 3,
+        demoShift: { youth: -1.5 },
+        msg: "Washington ve NATO ile askeri-ekonomik temaslar sıkılaştırıldı (+12 ABD, -5 SSCB)."
+      }),
+      distance: () => ({
+        foreign: { usa: -11, ussr: 4 },
+        demoShift: { youth: 1.5, workers: 1 },
+        economy: -2,
+        msg: "ABD üsleri ve ikili anlaşmalar konusunda bağımsız bir duruş sergilendi (-11 ABD)."
+      })
+    },
+    {
+      id: "eu",
+      flag: "🇪🇺",
+      name: "AET / Avrupa (AB)",
+      dangerThreshold: 78,
+      buffThreshold: 62,
+      buffText: "≥62: Avrupa kredisi & sivil kalkan (+2 Ekonomi, -1 Darbe/dönem)",
+      dangerText: "≥78: Feyzioğlucu / Devletçi kanat 'egemenlik' isyanı çıkarır!",
+      lowText: "≤25: AET kredi & demokratik destek kesilir (-1 Ekonomi, +1 Darbe)",
+      closerLabel: "Uyum Artır (+AB)",
+      distanceLabel: "Milli Şerh (-AB)",
+      closer: () => ({
+        foreign: { eu: 12 },
+        economy: 4,
+        coupRisk: -2,
+        dissent: 2,
+        msg: "Brüksel ve AET ile gümrük ve kredi uyumu hızlandırıldı (+12 AB, +4 Ekonomi, -2 Darbe Riski)."
+      }),
+      distance: () => ({
+        foreign: { eu: -11 },
+        dissent: -4,
+        tskTrust: 2,
+        economy: -2,
+        msg: "AET Katma Protokolü'ne yerli sanayiyi koruyan milli şerh konuldu (-11 AB, -4 İç Gerilim)."
+      })
+    },
+    {
+      id: "ussr",
+      flag: "🚩",
+      name: "SSCB (Sovyetler)",
+      dangerThreshold: 72,
+      buffThreshold: 52,
+      buffText: "≥52: Sovyet ağır sanayi yatırımı (+2 Ekonomi, +İşçi/Gençlik)",
+      dangerText: "≥72: Genelkurmay'dan sert 'Tavsiye Mektubu' & Darbe riski!",
+      lowText: "≤18: Sınır gerilimi ve sol kanatta huzursuzluk (+2 İç Gerilim)",
+      closerLabel: "Sanayi İşbirliği (+SSCB)",
+      distanceLabel: "NATO Sınırı (-SSCB)",
+      closer: () => ({
+        foreign: { ussr: 12, usa: -6 },
+        economy: 4,
+        demoShift: { workers: 1.5, youth: 1.5 },
+        tskTrust: -3,
+        msg: "SSCB ile demir-çelik ve enerji kredisi anlaşmaları genişletildi (+12 SSCB, -6 ABD)."
+      }),
+      distance: () => ({
+        foreign: { ussr: -11, usa: 5 },
+        tskTrust: 4,
+        coupRisk: -3,
+        msg: "Sovyetlere karşı NATO sınırları ve komünizmle mesafe net biçimde vurgulandı (-11 SSCB, +4 TSK)."
+      })
+    }
+  ];
+
+  function getForeignCrisisEvent(crisisId, s) {
+    const inGov = s.govStatus !== "opposition";
+    if (crisisId === "ussr_warning") {
+      return {
+        tag: "🚩 DIŞ POLİTİKA KRİZİ • GENELKURMAY TAVSİYE MEKTUBU",
+        title: "ORDU'DAN GİZLİ TAVSİYE MEKTUBU: “Sovyetlerle Yakınlaşma Sınırı Aştı!”",
+        body: "SSCB ile kurulan aşırı yakın ekonomik ve siyasi ilişkiler (SSCB ≥ 72) Genelkurmay'ı harekete geçirdi! Komuta kademesi, 'NATO ittifakı ve ulusal güvenlik tehlikeye giriyor' diyerek parti yönetimine sert bir Tavsiye Mektubu yolladı.",
+        choices: [
+          { title: "Geri Adım At: NATO Bağlılığını İlan Et, SSCB Anlaşmalarını Dondur", desc: "Orduyla çatışmaya girme; Sovyet yakınlaşmasını frenleyip komuta kademesini yatıştır.", hint: "SSCB -18, ABD +6, TSK +6, Darbe Riski -4 | Gençlik ve sol kanatta kırgınlık", apply: () => ({ foreign: { ussr: -18, usa: 6 }, tskTrust: 6, coupRisk: -4, demoShift: { youth: -2.5, workers: -1.5 }, dissent: 4, msg: "SSCB ile yeni projeler askıya alındı ve NATO güvencesi verildi; Genelkurmay'daki alarm yatıştı." }) },
+          { title: "“Sadece Ağır Sanayi İşbirliği, Siyasi Bağlantı Yok!” Diyerek Dengele", desc: "İskenderun Demir-Çelik ve Seydişehir gibi yatırımların ideolojik olmadığını vurgula, hızı düşür.", hint: "SSCB -10, TSK -2, Darbe Riski +2, Ekonomi korunur", apply: () => ({ foreign: { ussr: -10, usa: 2 }, tskTrust: -2, coupRisk: 2, dissent: -2, msg: "Dengeli açıklama krizi kısmen yumuşattı ama komuta kademesi gözünü üzerinden ayırmıyor." }) },
+          { title: "Mektuba Diren: “Dış Politikamızı Asker Değil Sivil Siyaset Belirler!”", desc: "Çok yönlü bağımsız dış politikadan taviz verme ve Sovyet kredilerini sürdür.", hint: "⚠️ TSK -11, Darbe Riski +10! Ancak İşçi/Gençlikte büyük coşku ve +4 Ekonomi", apply: () => ({ tskTrust: -11, coupRisk: 10, economy: 4, demoShift: { workers: 2, youth: 3 }, msg: "Sert sivil direnç sol tabanı coşturdu ama Genelkurmay'da darbe çanları yüksek sesle çalmaya başladı!" }) }
+        ]
+      };
+    }
+    if (crisisId === "usa_revolt") {
+      return {
+        tag: "🇺🇸 DIŞ POLİTİKA KRİZİ • GENÇLİK KOLLARI AYAKLANMASI",
+        title: "CHP GENÇLİK KOLLARI CEPHE ALDI: “Parti ABD Güdümüne Girdi!”",
+        body: "Washington ile aşırı yakınlaşma (ABD ≥ 78) parti içindeki Gençlik Kolları'nı ve üniversite teşkilatlarını ayağa kaldırdı! Ankara ve İstanbul gençlik kolları ortak bildiri yayınlayıp Genel Merkez'e karşı cephe aldı.",
+        choices: [
+          { title: inGov ? "Gençliğe Hak Ver: ABD İkili Anlaşmalarını Sınırla ve Geri Adım At" : "Gençliğe Hak Ver: ABD'ye Karşı Bağımsız Dış Politika Bildirisi Yayınla", desc: "Washington ile mesafeyi yeniden açarak Gençlik Kolları'yla barış sağla.", hint: "ABD -18, İç Gerilim -9, Sokak Şiddeti -5, Gençlik Oyu + | Ekonomi -4", apply: () => ({ foreign: { usa: -18, ussr: 4 }, dissent: -9, violence: -5, economy: -4, demoShift: { youth: 2.5, workers: 1 }, msg: "Genel Merkez'in bağımsızlık çıkışı Gençlik Kolları'nın öfkesini dindirdi, parti içi barış sağlandı." }) },
+          { title: "Gençlik Liderlerini Parti Meclisi'ne Çağırıp Orta Yol Bul", desc: "ABD ile ilişkileri biraz gevşet, gençlik temsilcilerine söz hakkı ver.", hint: "ABD -10, İç Gerilim -4, Sokak Şiddeti -2, Ekonomi -2", apply: () => ({ foreign: { usa: -10 }, dissent: -4, violence: -2, economy: -2, msg: "Uzun kulis görüşmeleri sonunda gençlik örgütleri eylemleri durdurdu." }) },
+          { title: "Disiplin Kuruluyla Gençlik Kollarını Feshet — ABD Hattından Dönme!", desc: "Washington ve sermaye güvenini korumak için parti içi gençlik isyanını sertçe bastır.", hint: "⚠️ İç Gerilim +12, Sokak Şiddeti +8, Gençlik Oyu --- | ABD +4, TSK +4", apply: () => ({ foreign: { usa: 4 }, dissent: 12, violence: 8, tskTrust: 4, demoShift: { youth: -5, workers: -2 }, msg: "Gençlik Kolları dağıtıldı! ABD ve ordu memnun olsa da sokaklardaki gençlik CHP'den koptu!" }) }
+        ]
+      };
+    }
+    if (crisisId === "eu_revolt") {
+      return {
+        tag: "🇪🇺 DIŞ POLİTİKA KRİZİ • FEYZİOĞLUCU & DEVLETÇİ KANAT İSYANI",
+        title: "FEYZİOĞLUCU KANAT AYAKLANDI: “CHP, AB / AET'nin Emrine Giriyor!”",
+        body: "Avrupa Ekonomik Topluluğu'nun (AET/AB) gümrük ve siyasi uyum şartlarına verilen aşırı tavizler (AB ≥ 78) parti içindeki Feyzioğlucu / milliyetçi-devletçi kanadı ayaklandırdı! 'Yerli sanayimiz ve milli egemenliğimiz Brüksel'e teslim ediliyor!' diyerek bayrak açtılar.",
+        choices: [
+          { title: inGov ? "AET Katma Protokolü'nü Askıya Al, Yerli Sanayiyi Koru!" : "Hükümete AET Protokolü'nün Askıya Alınmasını Tavsiye Et ve Milli Sanayi Bildirisi Çıkar", desc: "Brüksel'in ağır gümrük şartlarına fren basarak devletçi/Feyzioğlucu kanadı yatıştır.", hint: "AB -18, İç Gerilim -10, TSK +4, Esnaf/Orta Sınıf Oyu + | Ekonomi -4", apply: () => ({ foreign: { eu: -18 }, dissent: -10, tskTrust: 4, economy: -4, demoShift: { business: 2, middle: 1.5 }, msg: "AET şartlarına çekilen milli fren Feyzioğlucu ve devletçi kanadı rahatlattı." }) },
+          { title: "Kademeli Geçiş Formülüyle Devletçi Kanadı İkna Et", desc: "Avrupa ile diyaloğu koparmadan yerli sanayiye 10 yıllık koruma süresi talep et.", hint: "AB -10, İç Gerilim -5, Ekonomi dengede kalır", apply: () => ({ foreign: { eu: -10 }, dissent: -5, economy: 1, msg: "Kademeli koruma formülü hem Brüksel'le köprüleri korudu hem parti içindeki tansiyonu düşürdü." }) },
+          { title: "“Çağdaşlaşma Avrupa'dadır!” — Feyzioğlucu Kanada Rest Çek!", desc: "AB uyum programından geri adım atma; muhalif devletçi kanadı tasfiye et.", hint: "⚠️ İç Gerilim +13, TSK -5, Esnaf/Muhafazakâr Oyu -- | Ekonomi +5, Darbe Riski -2", apply: () => ({ dissent: 13, tskTrust: -5, economy: 5, coupRisk: -2, demoShift: { business: -3, conservative: -2.5 }, msg: "Brüksel'de alkışlanan karar parti içinde büyük bir çatlak açtı; Feyzioğlucu vekiller istifa tehdidinde!" }) }
+        ]
+      };
+    }
+    return null;
   }
 
   return {
@@ -1569,6 +1611,9 @@ window.CHP_DATA = (function () {
     ADVISORS,
     PARTY_CARDS,
     GOV_CARDS,
-    getHistoricalEvent
+    FOREIGN_POWERS,
+    TIMELINE,
+    getTimelineEvent,
+    getForeignCrisisEvent
   };
 })();
